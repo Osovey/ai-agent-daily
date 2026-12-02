@@ -2,10 +2,10 @@ name: AI & Agent Daily and Weekly Radar
 
 on:
   schedule:
-    # 周一至周五 UTC 00:00 = 北京时间 08:00 工作日日报
-    - cron: '0 0 * * 1-5'
-    # 周日 UTC 00:00 = 北京时间 08:00 每周 Top 5 精华周报（周六休刊不凑水）
-    - cron: '0 0 * * 0'
+    # 周一至周五 UTC 02:00 = 北京时间 10:00（本机 09:30 主力推送后的云端防漏兜底）
+    - cron: '0 2 * * 1-5'
+    # 周日 UTC 02:00 = 北京时间 10:00（每周 Top 5 精华周报兜底；周六休刊不凑水）
+    - cron: '0 2 * * 0'
   workflow_dispatch:
     inputs:
       mode:
@@ -62,7 +62,7 @@ jobs:
             MODE="weekly"
           elif [ "$REQ_MODE" = "daily" ]; then
             MODE="daily"
-          elif [ "${{ github.event.schedule }}" = "0 0 * * 0" ] || [ "$DOW" = "7" ]; then
+          elif [ "${{ github.event.schedule }}" = "0 2 * * 0" ] || [ "$DOW" = "7" ]; then
             MODE="weekly"
           else
             MODE="daily"
@@ -76,21 +76,27 @@ jobs:
             TAG_KEY="$TODAY"
           fi
 
+          ALREADY_EXISTS="false"
+          if [ -f "$OUT_PATH" ] && [ "${{ inputs.overwrite }}" != "true" ]; then
+            ALREADY_EXISTS="true"
+          fi
+
           echo "today=$TODAY" >> "$GITHUB_OUTPUT"
           echo "week_id=$WEEK_ID" >> "$GITHUB_OUTPUT"
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"
           echo "out_path=$OUT_PATH" >> "$GITHUB_OUTPUT"
           echo "tag_key=$TAG_KEY" >> "$GITHUB_OUTPUT"
-          echo "Mode=$MODE | Date=$TODAY | Output=$OUT_PATH"
+          echo "already_exists=$ALREADY_EXISTS" >> "$GITHUB_OUTPUT"
+          echo "Mode=$MODE | Date=$TODAY | Output=$OUT_PATH | AlreadyExists=$ALREADY_EXISTS"
 
-      - name: Fetch public AI / Agent sources (Daily mode)
-        if: steps.meta.outputs.mode == 'daily'
+      - name: Fetch public AI / Agent sources (Daily fallback)
+        if: steps.meta.outputs.mode == 'daily' && steps.meta.outputs.already_exists == 'false'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/fetch_sources.py --date "${{ steps.meta.outputs.today }}"
 
-      - name: Generate weekday digest (Daily mode)
-        if: steps.meta.outputs.mode == 'daily'
+      - name: Generate weekday digest via fallback LLM API
+        if: steps.meta.outputs.mode == 'daily' && steps.meta.outputs.already_exists == 'false'
         env:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
@@ -107,8 +113,8 @@ jobs:
           fi
           python3 scripts/generate_digest.py $FLAGS
 
-      - name: Generate Sunday Top-5 rollup (Weekly mode)
-        if: steps.meta.outputs.mode == 'weekly'
+      - name: Generate Sunday Top-5 rollup via fallback LLM API
+        if: steps.meta.outputs.mode == 'weekly' && steps.meta.outputs.already_exists == 'false'
         env:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
@@ -140,7 +146,7 @@ jobs:
             fi
           done
           if git diff --cached --quiet; then
-            echo "No changes to commit (possibly SKIP_TODAY or already up to date)."
+            echo "No changes to commit (already published by local agent or SKIP_TODAY)."
           else
             git commit -m "chore(${{ steps.meta.outputs.mode }}): publish ${{ steps.meta.outputs.tag_key }}"
             git push

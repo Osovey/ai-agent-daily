@@ -1,0 +1,183 @@
+{
+  "lookback_hours": 36,
+  "max_items_per_source": 8,
+  "keywords": [
+    "agent",
+    "agentic",
+    "coding agent",
+    "codex",
+    "claude code",
+    "antigravity",
+    "muse code",
+    "cursor",
+    "mcp",
+    "model context protocol",
+    "context engineering",
+    "harness",
+    "skills",
+    "slash command",
+    "subagent",
+    "memory",
+    "eval",
+    "reasoning",
+    "post-training",
+    "rlvr",
+    "grpo",
+    "long context",
+    "tool use",
+    "workflow",
+    "llm",
+    "deepseek",
+    "gemini",
+    "openai",
+    "anthropic",
+    "open weights"
+  ],
+  "blacklist_patterns": [
+    "series a",
+    "series b",
+    "series c",
+    "raises $",
+    "funding round",
+    "valuation",
+    "lawsuit",
+    "sued",
+    "ipo",
+    "stock price",
+    "crypto",
+    "tokenomics",
+    "airdrop",
+    "web3",
+    "meme coin",
+    "is hiring",
+    "job opening"
+  ],
+  "huggingface_papers": {
+    "enabled": true,
+    "url": "https://huggingface.co/api/daily_papers",
+    "max_items": 10
+  },
+  "arxiv": {
+    "enabled": true,
+    "queries": [
+      "cat:cs.AI AND (ti:agent OR ti:agentic OR ti:reasoning OR ti:tool)",
+      "cat:cs.CL AND (ti:agent OR ti:context OR ti:memory OR ti:reasoning)",
+      "cat:cs.SE AND (ti:agent OR ti:coding OR ti:LLM)"
+    ],
+    "max_per_query": 5
+  },
+  "hacker_news": {
+    "enabled": true,
+    "min_points": 60,
+    "queries": [
+      "agent",
+      "LLM",
+      "MCP",
+      "Codex",
+      "Claude Code",
+      "context engineering"
+    ],
+    "max_items": 10
+  },
+  "github_trending_repos": {
+    "enabled": true,
+    "created_within_days": 14,
+    "min_stars": 80,
+    "queries": [
+      "ai agent",
+      "coding agent",
+      "mcp server",
+      "claude code OR codex OR agent skills"
+    ],
+    "max_items": 8
+  },
+  "github_releases": [
+    {
+      "name": "OpenAI Codex CLI",
+      "url": "https://github.com/openai/codex/releases.atom",
+      "category": "tool_release"
+    },
+    {
+      "name": "Anthropic Claude Code",
+      "url": "https://github.com/anthropics/claude-code/releases.atom",
+      "category": "tool_release"
+    },
+    {
+      "name": "Google Gemini CLI",
+      "url": "https://github.com/google-gemini/gemini-cli/releases.atom",
+      "category": "tool_release"
+    },
+    {
+      "name": "MCP Python SDK",
+      "url": "https://github.com/modelcontextprotocol/python-sdk/releases.atom",
+      "category": "tool_release"
+    },
+    {
+      "name": "Matt Pocock Agent Skills",
+      "url": "https://github.com/mattpocock/skills/commits/main.atom",
+      "category": "tool_release"
+    }
+  ],
+  "rss_feeds": [
+    {
+      "name": "Simon Willison's Weblog",
+      "url": "https://simonwillison.net/atom/everything/",
+      "category": "engineering_blog"
+    },
+    {
+      "name": "Anthropic Engineering",
+      "url": "https://www.anthropic.com/engineering/rss.xml",
+      "category": "lab_blog"
+    },
+    {
+      "name": "OpenAI News",
+      "url": "https://openai.com/news/rss.xml",
+      "category": "lab_blog"
+    },
+    {
+      "name": "Google DeepMind Blog",
+      "url": "https://deepmind.google/blog/rss.xml",
+      "category": "lab_blog"
+    },
+    {
+      "name": "Ahead of AI (Sebastian Raschka)",
+      "url": "https://magazine.sebastianraschka.com/feed",
+      "category": "research_blog"
+    },
+    {
+      "name": "Interconnects (Nathan Lambert)",
+      "url": "https://www.interconnects.ai/feed",
+      "category": "research_blog"
+    },
+    {
+      "name": "Lil'Log (Lilian Weng)",
+      "url": "https://lilianweng.github.io/index.xml",
+      "category": "research_blog"
+    },
+    {
+      "name": "Latent Space",
+      "url": "https://www.latent.space/feed",
+      "category": "engineering_blog"
+    },
+    {
+      "name": "One Useful Thing (Ethan Mollick)",
+      "url": "https://www.oneusefulthing.org/feed",
+      "category": "practice_blog"
+    },
+    {
+      "name": "Chip Huyen",
+      "url": "https://huyenchip.com/feed.xml",
+      "category": "engineering_blog"
+    },
+    {
+      "name": "Hamel Husain",
+      "url": "https://hamel.dev/index.xml",
+      "category": "engineering_blog"
+    },
+    {
+      "name": "Baoyu Blog (宝玉)",
+      "url": "https://baoyu.io/feed.xml",
+      "category": "cn_blog"
+    }
+  ]
+}

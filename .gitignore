@@ -1,0 +1,13 @@
+# Private local drafts (never pushed to public GitHub)
+xhs-drafts/
+
+# Local secrets & environment variables
+.env
+.env.local
+
+# Python & OS clutter
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+tmp/

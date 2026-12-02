@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>AI &amp; Agent Daily</title>
+    <link>https://Osovey.github.io/ai-agent-daily/</link>
+    <description>工作日 08:00 精选 60% Agent 实战技巧与开源工具 + 40% LLM/Agent 前沿研究，周日汇总本周 Top 5 周报</description>
+    <language>zh-CN</language>
+    <item>
+      <title>2026-12-02｜编码 Agent 的“先访谈再施工”工作流、MCP 瘦身与动态沙箱研究观察</title>
+      <link>https://Osovey.github.io/ai-agent-daily/daily/2026-12-02.html</link>
+      <guid>https://Osovey.github.io/ai-agent-daily/daily/2026-12-02.html</guid>
+      <pubDate>Wed, 02 Dec 2026 08:00:00 +0800</pubDate>
+      <description>首期样刊（60% 实战技巧与开源工具 + 40% 前沿研究）：拆解 /grill-me 技能包与 MCP 最小返回原则，解读终端编码 Agent 环境演化与 Test-Time Scaling 瓶颈。</description>
+    </item>
+  </channel>
+</rss>

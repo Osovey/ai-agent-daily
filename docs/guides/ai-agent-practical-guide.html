@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI 与 Agent 实战进阶指南：从“陪聊工具”到“本地工程搭档” · AI &amp; Agent Daily</title>
+  <link rel="alternate" type="application/rss+xml" title="AI &amp; Agent Daily RSS" href="../feed.xml" />
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #475569;
+  --faint: #64748b;
+  --accent: #2563eb;
+  --accent-bg: #eff6ff;
+  --weekly: #7c3aed;
+  --weekly-bg: #f5f3ff;
+  --code-bg: #0f172a;
+  --code-fg: #e2e8f0;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --border: #28354e;
+  --text: #f1f5f9;
+  --muted: #cbd5e1;
+  --faint: #94a3b8;
+  --accent: #60a5fa;
+  --accent-bg: #172554;
+  --weekly: #c4b5fd;
+  --weekly-bg: #2e1065;
+  --code-bg: #020617;
+  --code-fg: #e2e8f0;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.nav {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+}
+.nav-inner {
+  max-width: 920px; margin: 0 auto; padding: 12px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.brand { font-weight: 700; font-size: 16px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+.brand-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--accent); display: inline-block; }
+.nav-links { display: flex; align-items: center; gap: 14px; font-size: 14px; }
+.theme-btn, .share-btn {
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  border-radius: 8px; padding: 5px 11px; font-size: 13px; cursor: pointer; font-weight: 500;
+}
+.share-btn { background: var(--accent-bg); color: var(--accent); border-color: transparent; }
+.share-btn:hover { opacity: 0.9; }
+.container { max-width: 920px; margin: 0 auto; padding: 28px 20px 64px; }
+.hero {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 28px; margin-bottom: 24px;
+}
+.hero h1 { margin: 0 0 8px; font-size: 28px; line-height: 1.25; }
+.hero p { margin: 0 0 18px; color: var(--muted); font-size: 15px; }
+.search-box {
+  width: 100%; padding: 11px 14px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  font-size: 14px; outline: none;
+}
+.search-box:focus { border-color: var(--accent); }
+.section-title {
+  font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--faint); margin: 28px 0 12px;
+}
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 20px 22px; margin-bottom: 14px; transition: border-color 0.15s;
+}
+.card:hover { border-color: var(--accent); }
+.card-meta { font-size: 12.5px; color: var(--faint); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.tag {
+  background: var(--accent-bg); color: var(--accent); font-size: 11.5px;
+  padding: 2px 8px; border-radius: 999px; font-weight: 600;
+}
+.tag-weekly { background: var(--weekly-bg); color: var(--weekly); }
+.card h2, .card h3 { margin: 0 0 8px; font-size: 18px; line-height: 1.4; }
+.card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+.article {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 30px 32px;
+}
+.article h1 { font-size: 26px; margin: 0 0 16px; line-height: 1.35; }
+.article h2 { font-size: 19px; margin: 28px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+.article h3 { font-size: 16px; margin: 20px 0 8px; }
+.article p { margin: 0 0 14px; color: var(--text); font-size: 15px; }
+.article ul, .article ol { margin: 0 0 16px; padding-left: 22px; }
+.article li { margin-bottom: 8px; font-size: 15px; }
+.article blockquote {
+  margin: 16px 0; padding: 12px 16px; border-left: 4px solid var(--accent);
+  background: var(--surface-2); border-radius: 0 10px 10px 0; color: var(--muted); font-size: 14.5px;
+}
+.article code {
+  background: var(--surface-2); padding: 2px 6px; border-radius: 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em;
+}
+.code-wrap { position: relative; margin: 16px 0; }
+.code-wrap pre {
+  background: var(--code-bg); color: var(--code-fg); padding: 16px; border-radius: 10px;
+  overflow-x: auto; margin: 0; font-size: 13.5px; line-height: 1.6;
+}
+.code-wrap pre code { background: transparent; padding: 0; color: inherit; }
+.copy-btn {
+  position: absolute; top: 8px; right: 10px; font-size: 12px;
+  background: #334155; color: #f8fafc; border: none; border-radius: 6px;
+  padding: 4px 9px; cursor: pointer;
+}
+.code-lang {
+  position: absolute; top: 10px; left: 14px; font-size: 11px; color: #94a3b8;
+  font-family: ui-monospace, monospace; text-transform: uppercase;
+}
+.code-lang ~ pre { padding-top: 34px; }
+.table-wrap { overflow-x: auto; margin: 16px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; }
+th { background: var(--surface-2); font-weight: 600; }
+.pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+.btn {
+  display: inline-block; padding: 8px 14px; border-radius: 9px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 14px;
+}
+.btn:hover { border-color: var(--accent); text-decoration: none; }
+.footer { text-align: center; color: var(--faint); font-size: 13px; margin-top: 36px; }
+@media (max-width: 640px) {
+  .article { padding: 20px 18px; }
+  .hero { padding: 20px 18px; }
+  .hero h1 { font-size: 22px; }
+  .article h1 { font-size: 21px; }
+}
+</style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="../index.html"><span class="brand-dot"></span>AI &amp; Agent Daily</a>
+      <nav class="nav-links">
+        <a href="../index.html">首页</a>
+        <a href="../feed.xml">RSS</a>
+        <a href="https://github.com/Osovey/ai-agent-daily/issues" target="_blank" rel="noopener">讨论区</a>
+        <a href="https://github.com/Osovey/ai-agent-daily" target="_blank" rel="noopener">GitHub</a>
+        <button class="theme-btn" onclick="toggleTheme()">深/浅色</button>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    
+        <div class="card-meta" style="margin-bottom:14px;">
+          <a href="../index.html">← 返回首页</a>
+          <span class="tag">Agent指南</span><span class="tag">上下文工程</span><span class="tag">工作流</span>
+        </div>
+        <article class="article">
+          <h1>AI 与 Agent 实战进阶指南：从“陪聊工具”到“本地工程搭档”</h1>
+<p>很多人已经试过 GPT、Codex、Gemini、Antigravity、DeepSeek、Muse 等一线工具，却依然把它们当成普通网页聊天框来用——本质原因在于没有建立清晰的<strong>架构心智模型</strong>与<strong>工程化协作习惯</strong>。这份常青指南帮你一次性打通底层认知、核心杠杆与标准工作流。</p>
+<hr />
+<h2>一、核心心智模型：分清“大脑 / 对话窗 / 智能体”三层</h2>
+<p>市面上绝大多数 AI 产品都可以归入下面三层：</p>
+<ol><li><strong>第 1 层：底层大脑（Models）</strong></li></ol>
+<p>如 GPT 系列、Gemini 系列、DeepSeek 系列、Muse Spark 系列。它们是纯推理引擎，本身没有文件读写权限，也没有终端执行能力。</p>
+<ol><li><strong>第 2 层：云端对话窗（Web Chat）</strong></li></ol>
+<p>如 ChatGPT 网页版、Gemini 网页版、DeepSeek 网页版、豆包。它们把大脑装进浏览器对话框——<strong>碰不到你的本地硬盘和终端</strong>，文件只能手动上传，代码只能手动复制粘贴。</p>
+<ol><li><strong>第 3 层：本地与自主智能体（Agents / Harnesses）</strong></li></ol>
+<p>如 <strong>OpenAI Codex</strong>、<strong>Google Antigravity</strong>、<strong>Meta Muse Code</strong>、<strong>Claude Code</strong>。它们直接进驻你的本地工作区或终端，拥有“眼睛和手脚”：读取整个代码仓库、修改多文件、执行终端命令与测试、看到报错自动定位并迭代修复。</p>
+<h3>主流工具全景对照</h3>
+<div class="table-wrap"><table><thead><tr><th>工具名称</th><th>所属层级</th><th>一句话定位</th><th>能否直接改本地文件 / 跑命令</th><th>最佳使用场景</th></tr></thead><tbody><tr><td><strong>ChatGPT (GPT)</strong></td><td>大脑 + 云端对话窗</td><td>OpenAI 通用对话台（“军师”）</td><td>否（仅云端/手动传文件）</td><td>概念拆解、方案头脑风暴、深度资料检索</td></tr><tr><td><strong>OpenAI Codex</strong></td><td>编程 Agent</td><td>OpenAI 动手型程序员（CLI / IDE / 云仓）</td><td><strong>是</strong>（本地 CLI 直接读写、跑测、Git）</td><td>跨文件开发、修复杂 Bug、重构、代码审查</td></tr><tr><td><strong>Gemini</strong></td><td>大脑 + 云端对话窗</td><td>Google 超长上下文多模态大脑</td><td>否（仅云端/手动传文件）</td><td>一次性消化超长 PDF、视频、多模态调研</td></tr><tr><td><strong>Antigravity</strong></td><td>全能 Agent 平台</td><td>Google AI-first 开发与 Agent 编排器</td><td><strong>是</strong>（读写工作区、沙箱终端、浏览器测试）</td><td>端到端项目开发、自动化脚本、网页可视化自测</td></tr><tr><td><strong>DeepSeek</strong></td><td>大脑 + 云端对话窗</td><td>强推理、高性价比开源系大脑</td><td>网页否（通过 API 接入本地 Agent 壳后可以）</td><td>复杂逻辑/算法推导、低成本 API 自动化接入</td></tr><tr><td><strong>Muse / Muse Code</strong></td><td>个人 / 编程 Agent</td><td>Meta 基于 Muse Spark 的生态：个人 VM 助手与终端编码代理</td><td><strong>Muse Code 支持本地终端</strong></td><td>大型代码库并行子 Agent 开发与长程重构</td></tr></tbody></table></div>
+<hr />
+<h2>二、释放 Agent 威力的 4 个工程杠杆</h2>
+<h3>1. 斜杠命令（Slash Commands）：一键切换专家模式</h3>
+<p>在现代 Agent 中输入 <code>/</code> 触发的是内置工程工作流，而不是普通聊天文字：</p>
+<div class="table-wrap"><table><thead><tr><th>命令</th><th>核心作用</th><th>最佳触发时机</th></tr></thead><tbody><tr><td><strong><code>/grill-me</code></strong></td><td>强迫 Agent 先别写代码，反过来像架构师一样逐轮提问，把模糊需求和边界条件全部挖清对齐</td><td>任何新项目或新功能开工第一步，砍掉 80% 返工</td></tr><tr><td><strong><code>/plan</code></strong></td><td>只读分析仓库，先给施工蓝图，人类确认后再改文件</td><td>涉及多文件改动或不熟悉的代码库</td></tr><tr><td><strong><code>/compact</code></strong></td><td>将超长对话压缩成高密度摘要，保留关键决定、清理过程废话</td><td>长任务中途上下文快满、感觉 AI 开始忘事时</td></tr><tr><td><strong><code>/review</code></strong></td><td>专门审查当前 <code>git diff</code>，从挑刺视角找逻辑漏洞与隐患</td><td>功能完成、准备提交或提 PR 前</td></tr><tr><td><strong><code>/init</code></strong></td><td>扫描项目结构并生成规范说明书（如 <code>AGENTS.md</code>）</td><td>首次将 Agent 接入新项目目录</td></tr><tr><td><strong><code>/goal</code> · <code>/browser</code> · <code>/schedule</code></strong></td><td>长程目标推进 / 自动操控浏览器自测 / 定时任务（Antigravity 等支持）</td><td>前端交互验证、周期性自动化巡检</td></tr></tbody></table></div>
+<blockquote>实用习惯：打开任意 Agent，在输入框敲 <code>/</code> 或 <code>/help</code>，花 2 分钟通读当前工具支持的全部内置命令即可。</blockquote>
+<h3>2. 上下文工程（Context Engineering）</h3>
+<p>上下文就像书桌——堆满无关旧报错与废弃方案会导致严重的<strong>上下文腐化（Context Rot）</strong>：</p>
+<ul><li><strong>精准挂载</strong>：用 <code>@文件名</code> / <code>@文件夹</code> 指路，避免手抄残缺片段。</li><li><strong>一件事一个对话</strong>：完成独立模块即新开会话；长任务中途勤用 <code>/compact</code>。</li><li><strong>沉淀项目规范</strong>：在项目根目录维护 <code>AGENTS.md</code>（写清语言版本、包管理器、测试命令、严禁删测试等规则）。</li><li><strong>军师与工匠分离</strong>：先在云端 Chat 聊透方案并沉淀为干净的 <code>spec.md</code>，再交给本地 Agent 按规范落地。</li></ul>
+<h3>3. 自主验证闭环（Verification Loop）</h3>
+<p>高效与低效的最大分水岭，在于<strong>你有没有给 Agent 一个能自动验证对错的反馈环</strong>：</p>
+<ul><li>写脚本时要求：“用 <code>test_data/</code> 中的样例运行并核对输出后再结束。”</li><li>写前端时要求：“启动本地服务检查无控制台报错，且窄屏下排版不溢出。”</li><li>修 Bug 时要求：“先写一个稳定复现该 Bug 的测试，确认失败后再修至测试通过。”</li></ul>
+<h3>4. 快速理解三个高频生态词：Rules / Skills / MCP</h3>
+<ul><li><strong>Rules（<code>AGENTS.md</code>）</strong> = 贴在工位上的《常驻守则》（时刻生效的规范与偏好）。</li><li><strong>Skills（<code>SKILL.md</code>）</strong> = 书架上的《专项操作手册》（遇到特定任务才按需载入的专家 SOP）。</li><li><strong>MCP（Model Context Protocol）</strong> = AI 世界的 <strong>USB-C 接口</strong>（标准协议直连 GitHub、数据库、Notion、浏览器等外部软件）。</li></ul>
+<hr />
+<h2>三、通用“黄金五步”实战工作流</h2>
+<ol><li><strong>先建安全网（Git）</strong>：改动前务必 <code>git commit</code> 存档，改坏 1 秒回滚；留意删除文件、系统配置与外网请求权限弹窗。</li><li><strong>先对齐再开工</strong>：用 <code>/grill-me</code> 澄清需求，用 <code>/plan</code> 锁定方案后再动手改代码。</li><li><strong>小步快跑 + 自动验收</strong>：拆分为小里程碑，每步跑通测试并及时 <code>git commit</code>。</li><li><strong>维护记忆与及时止损</strong>：阶段完成即 <code>/compact</code> 或开新会话；同一个 Bug 连修 3 轮仍兜圈子时果断回滚、换视角重新定位根因。</li><li><strong>复盘内化</strong>：任务结束后让 Agent 总结改动思路、标注高危边界条件，确保自己真正掌握系统设计而不是沦为盲目点同意的搬运工。</li></ol>
+<hr />
+<h2>四、高信噪比 X（Twitter）信息源清单</h2>
+<p>建议将下面账号放入专属 <strong>X List</strong>，每天固定浏览 15 分钟，远离首页算法制造的 AI 焦虑：</p>
+<ul><li><strong>底层认知与实测</strong>：Andrej Karpathy (<code>@karpathy</code>)、Simon Willison (<code>@simonw</code>)、Ethan Mollick (<code>@emollick</code>)</li><li><strong>一线 Agent 造轮子与工作流</strong>：Matt Pocock (<code>@mattpocockuk</code>)、Boris Cherny (<code>@bcherny</code>)、Dex Horthy (<code>@dexhorthy</code>)、Thariq Shihipar (<code>@trq212</code>)、Peter Steinberger (<code>@steipete</code>)、Dax Raad (<code>@thdxr</code>)</li><li><strong>官方与行业雷达</strong>：Thibault Sottiaux (<code>@thsottiaux</code>)、Logan Kilpatrick (<code>@OfficialLoganK</code>)、Shawn &quot;swyx&quot; Wang (<code>@swyx</code>)</li><li><strong>高密度中文实战圈</strong>：宝玉 (<code>@dotey</code>)、歸藏 (<code>@op7418</code>)、李继刚 (<code>@lijigang</code>)、向阳乔木 (<code>@vista8</code>)</li></ul>
+        </article>
+        
+    <footer class="footer">
+      AI &amp; Agent Daily · 100% 公开外网信源 · 工作日日报 + 周日 Top 5 周报
+    </footer>
+  </main>
+  <script>
+(function() {
+  const saved = localStorage.getItem('theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', cur);
+  localStorage.setItem('theme', cur);
+}
+function copyCode(btn) {
+  const code = btn.parentElement.querySelector('pre code').innerText;
+  navigator.clipboard.writeText(code).then(() => {
+    const old = btn.innerText;
+    btn.innerText = '已复制';
+    setTimeout(() => btn.innerText = old, 1400);
+  });
+}
+function copyDigestSummary(btn) {
+  const raw = document.getElementById('share-summary-data');
+  if (!raw) return;
+  const payload = JSON.parse(raw.textContent);
+  const lines = [payload.header, ''];
+  if (payload.bullets && payload.bullets.length) {
+    payload.bullets.forEach((b, idx) => lines.push((idx + 1) + '. ' + b));
+  } else if (payload.summary) {
+    lines.push(payload.summary);
+  }
+  lines.push('', '完整阅读：' + window.location.href);
+  navigator.clipboard.writeText(lines.join('\n')).then(() => {
+    const old = btn.innerText;
+    btn.innerText = '已复制摘要';
+    setTimeout(() => btn.innerText = old, 1600);
+  });
+}
+
+</script>
+</body>
+</html>

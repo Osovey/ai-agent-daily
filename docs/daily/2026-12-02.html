@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>2026-12-02 编码 Agent 的“先访谈再施工”工作流、MCP 瘦身与动态沙箱研究观察 · AI &amp; Agent Daily</title>
+  <link rel="alternate" type="application/rss+xml" title="AI &amp; Agent Daily RSS" href="../feed.xml" />
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #475569;
+  --faint: #64748b;
+  --accent: #2563eb;
+  --accent-bg: #eff6ff;
+  --weekly: #7c3aed;
+  --weekly-bg: #f5f3ff;
+  --code-bg: #0f172a;
+  --code-fg: #e2e8f0;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --border: #28354e;
+  --text: #f1f5f9;
+  --muted: #cbd5e1;
+  --faint: #94a3b8;
+  --accent: #60a5fa;
+  --accent-bg: #172554;
+  --weekly: #c4b5fd;
+  --weekly-bg: #2e1065;
+  --code-bg: #020617;
+  --code-fg: #e2e8f0;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.nav {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+}
+.nav-inner {
+  max-width: 920px; margin: 0 auto; padding: 12px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.brand { font-weight: 700; font-size: 16px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+.brand-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--accent); display: inline-block; }
+.nav-links { display: flex; align-items: center; gap: 14px; font-size: 14px; }
+.theme-btn, .share-btn {
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  border-radius: 8px; padding: 5px 11px; font-size: 13px; cursor: pointer; font-weight: 500;
+}
+.share-btn { background: var(--accent-bg); color: var(--accent); border-color: transparent; }
+.share-btn:hover { opacity: 0.9; }
+.container { max-width: 920px; margin: 0 auto; padding: 28px 20px 64px; }
+.hero {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 28px; margin-bottom: 24px;
+}
+.hero h1 { margin: 0 0 8px; font-size: 28px; line-height: 1.25; }
+.hero p { margin: 0 0 18px; color: var(--muted); font-size: 15px; }
+.search-box {
+  width: 100%; padding: 11px 14px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  font-size: 14px; outline: none;
+}
+.search-box:focus { border-color: var(--accent); }
+.section-title {
+  font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--faint); margin: 28px 0 12px;
+}
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 20px 22px; margin-bottom: 14px; transition: border-color 0.15s;
+}
+.card:hover { border-color: var(--accent); }
+.card-meta { font-size: 12.5px; color: var(--faint); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.tag {
+  background: var(--accent-bg); color: var(--accent); font-size: 11.5px;
+  padding: 2px 8px; border-radius: 999px; font-weight: 600;
+}
+.tag-weekly { background: var(--weekly-bg); color: var(--weekly); }
+.card h2, .card h3 { margin: 0 0 8px; font-size: 18px; line-height: 1.4; }
+.card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+.article {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 30px 32px;
+}
+.article h1 { font-size: 26px; margin: 0 0 16px; line-height: 1.35; }
+.article h2 { font-size: 19px; margin: 28px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+.article h3 { font-size: 16px; margin: 20px 0 8px; }
+.article p { margin: 0 0 14px; color: var(--text); font-size: 15px; }
+.article ul, .article ol { margin: 0 0 16px; padding-left: 22px; }
+.article li { margin-bottom: 8px; font-size: 15px; }
+.article blockquote {
+  margin: 16px 0; padding: 12px 16px; border-left: 4px solid var(--accent);
+  background: var(--surface-2); border-radius: 0 10px 10px 0; color: var(--muted); font-size: 14.5px;
+}
+.article code {
+  background: var(--surface-2); padding: 2px 6px; border-radius: 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em;
+}
+.code-wrap { position: relative; margin: 16px 0; }
+.code-wrap pre {
+  background: var(--code-bg); color: var(--code-fg); padding: 16px; border-radius: 10px;
+  overflow-x: auto; margin: 0; font-size: 13.5px; line-height: 1.6;
+}
+.code-wrap pre code { background: transparent; padding: 0; color: inherit; }
+.copy-btn {
+  position: absolute; top: 8px; right: 10px; font-size: 12px;
+  background: #334155; color: #f8fafc; border: none; border-radius: 6px;
+  padding: 4px 9px; cursor: pointer;
+}
+.code-lang {
+  position: absolute; top: 10px; left: 14px; font-size: 11px; color: #94a3b8;
+  font-family: ui-monospace, monospace; text-transform: uppercase;
+}
+.code-lang ~ pre { padding-top: 34px; }
+.table-wrap { overflow-x: auto; margin: 16px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; }
+th { background: var(--surface-2); font-weight: 600; }
+.pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+.btn {
+  display: inline-block; padding: 8px 14px; border-radius: 9px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 14px;
+}
+.btn:hover { border-color: var(--accent); text-decoration: none; }
+.footer { text-align: center; color: var(--faint); font-size: 13px; margin-top: 36px; }
+@media (max-width: 640px) {
+  .article { padding: 20px 18px; }
+  .hero { padding: 20px 18px; }
+  .hero h1 { font-size: 22px; }
+  .article h1 { font-size: 21px; }
+}
+</style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="../index.html"><span class="brand-dot"></span>AI &amp; Agent Daily</a>
+      <nav class="nav-links">
+        <a href="../index.html">首页</a>
+        <a href="../feed.xml">RSS</a>
+        <a href="https://github.com/Osovey/ai-agent-daily/issues" target="_blank" rel="noopener">讨论区</a>
+        <a href="https://github.com/Osovey/ai-agent-daily" target="_blank" rel="noopener">GitHub</a>
+        <button class="theme-btn" onclick="toggleTheme()">深/浅色</button>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    
+        <div class="top-bar">
+          <div class="card-meta" style="margin-bottom:0;">
+            <a href="../index.html">← 返回首页</a>
+            <span>·</span>
+            <span>2026-12-02</span>
+            <span class="tag">Agent实战</span><span class="tag">开源工具</span><span class="tag">Harness工程</span><span class="tag">LLM研究</span>
+          </div>
+          <button class="share-btn" onclick="copyDigestSummary(this)">一键复制分享摘要</button>
+        </div>
+        <script id="share-summary-data" type="application/json">{"header": "2026-12-02｜编码 Agent 的“先访谈再施工”工作流、MCP 瘦身与动态沙箱研究观察", "summary": "首期样刊（60% 实战技巧与开源工具 + 40% 前沿研究）：拆解 /grill-me 技能包与 MCP 最小返回原则，解读终端编码 Agent 环境演化与 Test-Time Scaling 瓶颈。", "bullets": ["看点 1：开工前用 `/grill-me` 强迫 Agent 反过来拷问需求，能用 10 分钟前期摩擦省掉后面 80% 返工。", "看点 2：接入多个 MCP 工具时，“让 Agent 先写过滤脚本再返回摘要”比直接灌原始 JSON 省下数倍上下文且显著降低幻觉。", "看点 3：近期顶流研究指向同一个共识——拉长推理步数或盲目并发采样没有免费午餐，决定 Agent 上限的是可执行验证闭环与干净的上下文护栏。"]}</script>
+        <article class="article">
+          <h1>2026-12-02｜编码 Agent 的“先访谈再施工”工作流、MCP 瘦身与动态沙箱研究观察</h1>
+<h2>⚡ 今日速览（1 分钟抓重点）</h2>
+<ul><li><strong>看点 1</strong>：开工前用 <code>/grill-me</code> 强迫 Agent 反过来拷问需求，能用 10 分钟前期摩擦省掉后面 80% 返工。</li><li><strong>看点 2</strong>：接入多个 MCP 工具时，“让 Agent 先写过滤脚本再返回摘要”比直接灌原始 JSON 省下数倍上下文且显著降低幻觉。</li><li><strong>看点 3</strong>：近期顶流研究指向同一个共识——拉长推理步数或盲目并发采样没有免费午餐，决定 Agent 上限的是可执行验证闭环与干净的上下文护栏。</li></ul>
+<h2>🛠️ Agent 实用技巧与热门开源工具</h2>
+<h3>1. 用“主动制造摩擦”终结返工：<code>/grill-me</code> 技能实战（<a href="https://github.com/mattpocock/skills" target="_blank" rel="noopener noreferrer">mattpocock/skills</a> · <a href="https://antigravity.google/docs" target="_blank" rel="noopener noreferrer">Antigravity Docs</a>）</h3>
+<ul><li><strong>解决痛点</strong>：给编码 Agent 一句模糊需求就让它直接改代码，往往产出偏离预期的“一次性垃圾”，反复修改反而越改越乱。</li><li><strong>核心原理</strong>：将需求拆解成一颗“设计决策树”，在写第一行代码前强迫模型围绕架构边界、异常分支和交互细节逐轮向人类发问，先把隐性假设全部显式锁死。</li><li><strong>立刻上手</strong>：下次启动新功能或脚本前，在 Antigravity / Claude Code / Codex 中直接这样起手：</li></ul>
+<div class="code-wrap"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><code>  /grill-me 我想在当前仓库加一个每日 Markdown 转静态网页并带全文搜索的构建脚本。先别写代码，逐轮把边界条件、目录约定和兼容性问题问清楚，对齐后再输出 docs/spec.md。</code></pre></div>
+<ul><li><strong>避坑提醒</strong>：只用于中等以上复杂度的功能或新项目；改一行文案或明确小 Bug 没必要走完整访谈，直接指令更高效。</li></ul>
+<h3>2. 给 MCP 接上“数据漏斗”：防止工具响应撑爆上下文（<a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener noreferrer">Model Context Protocol</a> · <a href="https://github.com/openai/codex" target="_blank" rel="noopener noreferrer">OpenAI Codex CLI</a>）</h3>
+<ul><li><strong>解决痛点</strong>：同时连接 GitHub、文档、数据库等多个 MCP Server 后，几次工具调用返回的冗长 JSON 很快撑满上下文窗口，引发注意力分散（Context Rot）。</li><li><strong>核心原理</strong>：工具原始输出包含大量无关元数据；将“粗拉取 + 过滤聚合”下沉到本地脚本或最小查询参数中，只把决策所需的精炼结果送回对话上下文。</li><li><strong>立刻上手</strong>：在项目根目录的 <code>AGENTS.md</code> 里补充两条硬约束：</li></ul>
+<div class="code-wrap"><span class="code-lang">markdown</span><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><code>  - 调用外部 MCP 或 CLI 查列表/日志时，优先限定字段与时间窗口，不要把超过 200 行的原始 JSON 直接贴进上下文。
+  - 完成一个独立子阶段后，主动提醒或执行 `/compact` 压缩过程日志，再进入下一阶段。</code></pre></div>
+<ul><li><strong>避坑提醒</strong>：过滤脚本本身要保留关键错误码和时间戳，避免“过度裁剪”导致排障丢失根因线索。</li></ul>
+<h3>3. 用极简 <code>AGENTS.md</code> 为任意仓库建立行为护栏（<a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener noreferrer">Anthropic Engineering</a>）</h3>
+<ul><li><strong>解决痛点</strong>：每次新开会话都要重复交代“用什么包管理器、怎么跑测试、不要为了过测删断言”，既费口舌又容易漏。</li><li><strong>核心原理</strong>：现代主流 Coding Agent（Codex / Claude Code / Antigravity / Muse Code）启动时都会优先加载仓库根规范文件，将其作为常驻行为约束。</li><li><strong>立刻上手</strong>：在项目根目录新建不超过 20 行的 <code>AGENTS.md</code>：</li></ul>
+<div class="code-wrap"><span class="code-lang">markdown</span><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><code>  # Project Rules
+  - Runtime: Python 3.12 (stdlib preferred, no unnecessary third-party deps)
+  - Verify before finish: `python3 -m unittest discover -s tests`
+  - Ask for plan approval before editing &gt; 3 files
+  - Never delete or weaken existing tests to make CI pass</code></pre></div>
+<ul><li><strong>避坑提醒</strong>：规则文件切忌写成几千字的冗长手册——越短越硬的 5~10 条规则遵守率最高，超过一屏反而稀释注意力。</li></ul>
+<h2>🔬 LLM / Agent 前沿研究与工程洞察</h2>
+<h3>1. 终端编码 Agent 从“静态题库”迈向“动态环境演化闭环”（<a href="https://huggingface.co/papers" target="_blank" rel="noopener noreferrer">Hugging Face Daily Papers</a>）</h3>
+<ul><li><strong>解决什么痛点</strong>：传统代码评测多停留在单文件函数补全，与真实开发中“配环境 → 改多文件 → 跑测试 → 看报错自修复”的长程闭环脱节严重。</li><li><strong>核心思路直觉</strong>：近期高频研究转向让 Agent 在真实隔离沙箱中直接交互并基于执行结果迭代演化训练任务，使模型学会从真实的编译/测试失败信号里自我纠错，而不只是背诵静态代码模式。</li><li><strong>工程启发</strong>：日常用 Agent 写代码时，<strong>最值钱的投入不是反复打磨形容词，而是给它配一条一键可跑的自动化验证命令</strong>（单测、校验脚本或浏览器检查）。</li><li><strong>阅读评级</strong>：<code>建议精读</code> ｜ <strong>长期价值</strong>：高。无论底层模型如何迭代，“可验证反馈闭环”都是决定 Agent 交付可靠性的底层第一性原理。</li></ul>
+<h3>2. 开放场景下 Test-Time Scaling 的边际递减与护栏必要性（<a href="https://huggingface.co/papers" target="_blank" rel="noopener noreferrer">Hugging Face Daily Papers</a> · <a href="https://arxiv.org/list/cs.AI/recent" target="_blank" rel="noopener noreferrer">arXiv cs.AI</a>）</h3>
+<ul><li><strong>解决什么痛点</strong>：许多模型在单点推理榜表现突出，但在“检索 + 编程 + 工具调用”交织的通用长程任务里成功率显著下滑。</li><li><strong>核心思路直觉</strong>：研究观察表明，单靠堆叠更多串行思考步数或盲目并行采样，并不能保证成功率线性上升；缺乏结构化记忆清理与早期纠错检查点时，额外算力往往只是在放大前几步已经走偏的假设。</li><li><strong>工程启发</strong>：当 Agent 针对同一个报错连续修复 3 轮仍在原地打转时，<strong>立刻停止继续追问</strong>——用 <code>git checkout</code> 回滚，清空脏上下文并从源头重新定位问题。</li><li><strong>阅读评级</strong>：<code>速览</code> ｜ <strong>长期价值</strong>：中高。随着模型长程推理能力提升，单次试错上限会放宽，但“早停回滚 + 上下文隔离”仍是防失控的核心工程纪律。</li></ul>
+<h2>🧪 今日 15 分钟小实验</h2>
+<p>选一个你正在维护的代码目录：</p>
+<ol><li>在根目录放一份 10 行以内的 <code>AGENTS.md</code>，写明<strong>一键测试/校验命令</strong>；</li><li>用 <code>/grill-me</code> 让你的本地 Agent 针对一个小需求先采访你 5 分钟，输出简短 <code>spec.md</code>；</li><li>让它按计划改完并<strong>自己跑通验收命令</strong>后再交给你审查 <code>git diff</code>，亲身对比与传统直接提问的返工差异。</li></ol>
+        </article>
+        <div class="pager"><span></span><span></span></div>
+        
+    <footer class="footer">
+      AI &amp; Agent Daily · 100% 公开外网信源 · 工作日日报 + 周日 Top 5 周报
+    </footer>
+  </main>
+  <script>
+(function() {
+  const saved = localStorage.getItem('theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', cur);
+  localStorage.setItem('theme', cur);
+}
+function copyCode(btn) {
+  const code = btn.parentElement.querySelector('pre code').innerText;
+  navigator.clipboard.writeText(code).then(() => {
+    const old = btn.innerText;
+    btn.innerText = '已复制';
+    setTimeout(() => btn.innerText = old, 1400);
+  });
+}
+function copyDigestSummary(btn) {
+  const raw = document.getElementById('share-summary-data');
+  if (!raw) return;
+  const payload = JSON.parse(raw.textContent);
+  const lines = [payload.header, ''];
+  if (payload.bullets && payload.bullets.length) {
+    payload.bullets.forEach((b, idx) => lines.push((idx + 1) + '. ' + b));
+  } else if (payload.summary) {
+    lines.push(payload.summary);
+  }
+  lines.push('', '完整阅读：' + window.location.href);
+  navigator.clipboard.writeText(lines.join('\n')).then(() => {
+    const old = btn.innerText;
+    btn.innerText = '已复制摘要';
+    setTimeout(() => btn.innerText = old, 1600);
+  });
+}
+
+</script>
+</body>
+</html>

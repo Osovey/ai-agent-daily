@@ -1,3 +1,10 @@
 {
-  "seen_urls": []
+  "seen_urls": [
+    "https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-agent-harnesses",
+    "https://github.com/EL4CTEO/fast-anything",
+    "https://github.com/sybil-solutions/skill-distill",
+    "https://github.com/openai/codex/releases/tag/rust-v0.173.0",
+    "https://huggingface.co/papers/2612.00577",
+    "https://huggingface.co/papers/2611.41434"
+  ]
 }

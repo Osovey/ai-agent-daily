@@ -6,11 +6,11 @@
     <description>工作日 08:00 精选 60% Agent 实战技巧与开源工具 + 40% LLM/Agent 前沿研究，周日汇总本周 Top 5 周报</description>
     <language>zh-CN</language>
     <item>
-      <title>2026-12-02｜编码 Agent 的“先访谈再施工”工作流、MCP 瘦身与动态沙箱研究观察</title>
+      <title>2026-12-02｜Agent Harness 图解、热函数 Rust 化与零数据自进化</title>
       <link>https://Osovey.github.io/ai-agent-daily/daily/2026-12-02.html</link>
       <guid>https://Osovey.github.io/ai-agent-daily/daily/2026-12-02.html</guid>
       <pubDate>Wed, 02 Dec 2026 08:00:00 +0800</pubDate>
-      <description>首期样刊（60% 实战技巧与开源工具 + 40% 前沿研究）：拆解 /grill-me 技能包与 MCP 最小返回原则，解读终端编码 Agent 环境演化与 Test-Time Scaling 瓶颈。</description>
+      <description>今日精选 Agent Harness 可视化拆解、fast-anything 热函数 Rust 化工作流、skill-distill 会话蒸馏技能，以及零数据 on-policy 自进化与长程 Agent 风险对齐两篇论文。</description>
     </item>
   </channel>
 </rss>

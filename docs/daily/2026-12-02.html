@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>2026-12-02 编码 Agent 的“先访谈再施工”工作流、MCP 瘦身与动态沙箱研究观察 · AI &amp; Agent Daily</title>
+  <title>2026-12-02 Agent Harness 图解、热函数 Rust 化与零数据自进化 · AI &amp; Agent Daily</title>
   <link rel="alternate" type="application/rss+xml" title="AI &amp; Agent Daily RSS" href="../feed.xml" />
   <style>
 :root {
@@ -169,41 +169,47 @@ th { background: var(--surface-2); font-weight: 600; }
             <a href="../index.html">← 返回首页</a>
             <span>·</span>
             <span>2026-12-02</span>
-            <span class="tag">Agent实战</span><span class="tag">开源工具</span><span class="tag">Harness工程</span><span class="tag">LLM研究</span>
+            <span class="tag">Agent实战</span><span class="tag">开源工具</span><span class="tag">LLM研究</span>
           </div>
           <button class="share-btn" onclick="copyDigestSummary(this)">一键复制分享摘要</button>
         </div>
-        <script id="share-summary-data" type="application/json">{"header": "2026-12-02｜编码 Agent 的“先访谈再施工”工作流、MCP 瘦身与动态沙箱研究观察", "summary": "首期样刊（60% 实战技巧与开源工具 + 40% 前沿研究）：拆解 /grill-me 技能包与 MCP 最小返回原则，解读终端编码 Agent 环境演化与 Test-Time Scaling 瓶颈。", "bullets": ["看点 1：开工前用 `/grill-me` 强迫 Agent 反过来拷问需求，能用 10 分钟前期摩擦省掉后面 80% 返工。", "看点 2：接入多个 MCP 工具时，“让 Agent 先写过滤脚本再返回摘要”比直接灌原始 JSON 省下数倍上下文且显著降低幻觉。", "看点 3：近期顶流研究指向同一个共识——拉长推理步数或盲目并发采样没有免费午餐，决定 Agent 上限的是可执行验证闭环与干净的上下文护栏。"]}</script>
+        <script id="share-summary-data" type="application/json">{"header": "2026-12-02｜Agent Harness 图解、热函数 Rust 化与零数据自进化", "summary": "今日精选 Agent Harness 可视化拆解、fast-anything 热函数 Rust 化工作流、skill-distill 会话蒸馏技能，以及零数据 on-policy 自进化与长程 Agent 风险对齐两篇论文。", "bullets": ["看点 1：`fast-anything` 给出「别整体重写，只把最慢的 5% 交给 coding agent 移植成 Rust 并做行为等价验证」的可复用工作流，配套 agent-skills 生态。", "看点 2：OPSE 让模型自己当出题人，围绕「作为解题者会忽略的策略」合成问题并只给教师看提示，实现零外部数据的 on-policy 自进化。", "看点 3：AgentDoG2 把长程 Agent 的安全风险从「单步越界」扩展到「目标操纵 + 长程漂移」，并给出可评测的 ATBench-Pro 与 ManipulationArena。"]}</script>
         <article class="article">
-          <h1>2026-12-02｜编码 Agent 的“先访谈再施工”工作流、MCP 瘦身与动态沙箱研究观察</h1>
+          <h1>2026-12-02｜Agent Harness 图解、热函数 Rust 化与零数据自进化</h1>
 <h2>⚡ 今日速览（1 分钟抓重点）</h2>
-<ul><li><strong>看点 1</strong>：开工前用 <code>/grill-me</code> 强迫 Agent 反过来拷问需求，能用 10 分钟前期摩擦省掉后面 80% 返工。</li><li><strong>看点 2</strong>：接入多个 MCP 工具时，“让 Agent 先写过滤脚本再返回摘要”比直接灌原始 JSON 省下数倍上下文且显著降低幻觉。</li><li><strong>看点 3</strong>：近期顶流研究指向同一个共识——拉长推理步数或盲目并发采样没有免费午餐，决定 Agent 上限的是可执行验证闭环与干净的上下文护栏。</li></ul>
+<ul><li><strong>看点 1</strong>：<code>fast-anything</code> 给出「别整体重写，只把最慢的 5% 交给 coding agent 移植成 Rust 并做行为等价验证」的可复用工作流，配套 agent-skills 生态。</li><li><strong>看点 2</strong>：OPSE 让模型自己当出题人，围绕「作为解题者会忽略的策略」合成问题并只给教师看提示，实现零外部数据的 on-policy 自进化。</li><li><strong>看点 3</strong>：AgentDoG2 把长程 Agent 的安全风险从「单步越界」扩展到「目标操纵 + 长程漂移」，并给出可评测的 ATBench-Pro 与 ManipulationArena。</li></ul>
 <h2>🛠️ Agent 实用技巧与热门开源工具</h2>
-<h3>1. 用“主动制造摩擦”终结返工：<code>/grill-me</code> 技能实战（<a href="https://github.com/mattpocock/skills" target="_blank" rel="noopener noreferrer">mattpocock/skills</a> · <a href="https://antigravity.google/docs" target="_blank" rel="noopener noreferrer">Antigravity Docs</a>）</h3>
-<ul><li><strong>解决痛点</strong>：给编码 Agent 一句模糊需求就让它直接改代码，往往产出偏离预期的“一次性垃圾”，反复修改反而越改越乱。</li><li><strong>核心原理</strong>：将需求拆解成一颗“设计决策树”，在写第一行代码前强迫模型围绕架构边界、异常分支和交互细节逐轮向人类发问，先把隐性假设全部显式锁死。</li><li><strong>立刻上手</strong>：下次启动新功能或脚本前，在 Antigravity / Claude Code / Codex 中直接这样起手：</li></ul>
-<div class="code-wrap"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><code>  /grill-me 我想在当前仓库加一个每日 Markdown 转静态网页并带全文搜索的构建脚本。先别写代码，逐轮把边界条件、目录约定和兼容性问题问清楚，对齐后再输出 docs/spec.md。</code></pre></div>
-<ul><li><strong>避坑提醒</strong>：只用于中等以上复杂度的功能或新项目；改一行文案或明确小 Bug 没必要走完整访谈，直接指令更高效。</li></ul>
-<h3>2. 给 MCP 接上“数据漏斗”：防止工具响应撑爆上下文（<a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener noreferrer">Model Context Protocol</a> · <a href="https://github.com/openai/codex" target="_blank" rel="noopener noreferrer">OpenAI Codex CLI</a>）</h3>
-<ul><li><strong>解决痛点</strong>：同时连接 GitHub、文档、数据库等多个 MCP Server 后，几次工具调用返回的冗长 JSON 很快撑满上下文窗口，引发注意力分散（Context Rot）。</li><li><strong>核心原理</strong>：工具原始输出包含大量无关元数据；将“粗拉取 + 过滤聚合”下沉到本地脚本或最小查询参数中，只把决策所需的精炼结果送回对话上下文。</li><li><strong>立刻上手</strong>：在项目根目录的 <code>AGENTS.md</code> 里补充两条硬约束：</li></ul>
-<div class="code-wrap"><span class="code-lang">markdown</span><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><code>  - 调用外部 MCP 或 CLI 查列表/日志时，优先限定字段与时间窗口，不要把超过 200 行的原始 JSON 直接贴进上下文。
-  - 完成一个独立子阶段后，主动提醒或执行 `/compact` 压缩过程日志，再进入下一阶段。</code></pre></div>
-<ul><li><strong>避坑提醒</strong>：过滤脚本本身要保留关键错误码和时间戳，避免“过度裁剪”导致排障丢失根因线索。</li></ul>
-<h3>3. 用极简 <code>AGENTS.md</code> 为任意仓库建立行为护栏（<a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener noreferrer">Anthropic Engineering</a>）</h3>
-<ul><li><strong>解决痛点</strong>：每次新开会话都要重复交代“用什么包管理器、怎么跑测试、不要为了过测删断言”，既费口舌又容易漏。</li><li><strong>核心原理</strong>：现代主流 Coding Agent（Codex / Claude Code / Antigravity / Muse Code）启动时都会优先加载仓库根规范文件，将其作为常驻行为约束。</li><li><strong>立刻上手</strong>：在项目根目录新建不超过 20 行的 <code>AGENTS.md</code>：</li></ul>
-<div class="code-wrap"><span class="code-lang">markdown</span><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><code>  # Project Rules
-  - Runtime: Python 3.12 (stdlib preferred, no unnecessary third-party deps)
-  - Verify before finish: `python3 -m unittest discover -s tests`
-  - Ask for plan approval before editing &gt; 3 files
-  - Never delete or weaken existing tests to make CI pass</code></pre></div>
-<ul><li><strong>避坑提醒</strong>：规则文件切忌写成几千字的冗长手册——越短越硬的 5~10 条规则遵守率最高，超过一屏反而稀释注意力。</li></ul>
+<h3>1. A Visual Guide to Agent Harnesses（<a href="https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-agent-harnesses" target="_blank" rel="noopener noreferrer">原文</a>）</h3>
+<ul><li><strong>解决痛点</strong>：多数人对「Agent 框架」的认知停留在 prompt + 工具调用，说不清 harness 里循环、状态、工具路由、上下文裁剪各自负责什么，导致调 bug 时无从下手。</li><li><strong>核心原理</strong>：把 Agent 运行时拆成可视化组件——主循环、工具注册与调度、上下文/记忆管理、终止与重试策略，用图的方式呈现数据在组件间的流转，从而定位「是循环设计问题还是工具契约问题」。</li><li><strong>立刻上手</strong>：读完后对照自己的 Agent 画一张同构草图，逐项标注现状：</li></ul>
+<div class="code-wrap"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><code>  [ ] 主循环：最大步数 / 提前终止条件 / 失败重试
+  [ ] 工具层：schema 校验 / 超时 / 幂等性
+  [ ] 上下文：裁剪策略 / 压缩触发阈值 / 关键状态持久化
+  [ ] 观测：每步输入输出是否可回放</code></pre></div>
+<p>缺哪一项，就先补哪一项，而不是急着换框架。</p>
+<ul><li><strong>避坑提醒</strong>：这是概念图解而非可直接跑的库，别指望复制代码；重点在建立排查心智模型。</li></ul>
+<h3>2. fast-anything：只把最慢的 5% 交给 Agent 移植成 Rust（<a href="https://github.com/EL4CTEO/fast-anything" target="_blank" rel="noopener noreferrer">仓库</a>）</h3>
+<ul><li><strong>解决痛点</strong>：性能瓶颈出现时，团队常陷入「整体重写」的冲动，成本高、风险大；实际热点往往集中在极少数函数上。</li><li><strong>核心原理</strong>：先 profile 定位热点函数，再让 coding agent 把这些函数逐个移植到 Rust，最后用等价性测试证明行为一致——把「重写」缩小为「可验证的局部替换」，风险与工作量都随热点比例线性下降。</li><li><strong>立刻上手</strong>：最小复现流程（按原文机制）：</li></ul>
+<div class="code-wrap"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><code>  # 1. 先 profile，拿到热点函数清单（按你的语言选 profiler）
+  # 2. 把单个热点函数 + 其输入输出样例交给 coding agent
+  # 3. 要求 agent 产出：Rust 实现 + 与原实现对比的等价性测试
+  # 4. 通过后再替换调用点，逐个推进，不要批量替换</code></pre></div>
+<p>提示词模板：<code>这是函数 X 及其 20 组输入输出样例。请用 Rust 重写，并生成一个测试逐组比对输出完全一致；不要改动函数签名语义。</code></p>
+<ul><li><strong>避坑提醒</strong>：等价性测试必须覆盖边界输入（空值、溢出、浮点精度），否则「行为一致」只是假象；跨语言调用边界本身也有开销，热点太小反而不划算。</li></ul>
+<h3>3. skill-distill：把一次成功的 Agent 会话蒸馏成可复用 Skill（<a href="https://github.com/sybil-solutions/skill-distill" target="_blank" rel="noopener noreferrer">仓库</a>）</h3>
+<ul><li><strong>解决痛点</strong>：在 Claude Code / Codex 里跑通一次复杂任务后，经验留在会话里，换个模型或换个人就复现不了。</li><li><strong>核心原理</strong>：从一次高质量会话中抽取任务步骤、关键决策与工具调用序列，压缩成结构化 skill 描述，使开放权重模型也能按步骤复现同类任务——本质是把「隐式过程知识」显式化为可分发资产。</li><li><strong>立刻上手</strong>：</li></ul>
+<div class="code-wrap"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><code>  # 按仓库说明安装后，指向一次成功会话的记录
+  # 产出物为一个 skill 描述文件，交给目标模型按步执行
+  # 验证方式：用开放权重模型跑一遍，对比与原会话的关键步骤是否一致</code></pre></div>
+<ul><li><strong>避坑提醒</strong>：蒸馏质量强依赖源会话本身是否干净；含大量试错分支的会话会污染 skill，建议先手工裁剪再蒸馏。</li></ul>
+<h3>4. Codex CLI 0.173.0：MCP 连接默认共享（<a href="https://github.com/openai/codex/releases/tag/rust-v0.173.0" target="_blank" rel="noopener noreferrer">Release</a>）</h3>
+<ul><li><strong>解决痛点</strong>：多会话/多任务下重复建立 MCP 连接，启动慢且资源浪费；老版本本地 MCP server 还常因握手顺序不兼容而失败。</li><li><strong>核心原理</strong>：默认在会话间共享 MCP 连接，并对要求 <code>initialize</code> 必须为首个请求的旧版本地 server 做兼容处理，减少重复握手。</li><li><strong>立刻上手</strong>：升级后若你的本地 MCP server 之前连不上，先确认版本 ≥ 0.173.0 再重试，无需改配置。</li><li><strong>避坑提醒</strong>：连接共享意味着状态可能跨会话残留，对有状态 MCP server 需留意隔离性。</li></ul>
 <h2>🔬 LLM / Agent 前沿研究与工程洞察</h2>
-<h3>1. 终端编码 Agent 从“静态题库”迈向“动态环境演化闭环”（<a href="https://huggingface.co/papers" target="_blank" rel="noopener noreferrer">Hugging Face Daily Papers</a>）</h3>
-<ul><li><strong>解决什么痛点</strong>：传统代码评测多停留在单文件函数补全，与真实开发中“配环境 → 改多文件 → 跑测试 → 看报错自修复”的长程闭环脱节严重。</li><li><strong>核心思路直觉</strong>：近期高频研究转向让 Agent 在真实隔离沙箱中直接交互并基于执行结果迭代演化训练任务，使模型学会从真实的编译/测试失败信号里自我纠错，而不只是背诵静态代码模式。</li><li><strong>工程启发</strong>：日常用 Agent 写代码时，<strong>最值钱的投入不是反复打磨形容词，而是给它配一条一键可跑的自动化验证命令</strong>（单测、校验脚本或浏览器检查）。</li><li><strong>阅读评级</strong>：<code>建议精读</code> ｜ <strong>长期价值</strong>：高。无论底层模型如何迭代，“可验证反馈闭环”都是决定 Agent 交付可靠性的底层第一性原理。</li></ul>
-<h3>2. 开放场景下 Test-Time Scaling 的边际递减与护栏必要性（<a href="https://huggingface.co/papers" target="_blank" rel="noopener noreferrer">Hugging Face Daily Papers</a> · <a href="https://arxiv.org/list/cs.AI/recent" target="_blank" rel="noopener noreferrer">arXiv cs.AI</a>）</h3>
-<ul><li><strong>解决什么痛点</strong>：许多模型在单点推理榜表现突出，但在“检索 + 编程 + 工具调用”交织的通用长程任务里成功率显著下滑。</li><li><strong>核心思路直觉</strong>：研究观察表明，单靠堆叠更多串行思考步数或盲目并行采样，并不能保证成功率线性上升；缺乏结构化记忆清理与早期纠错检查点时，额外算力往往只是在放大前几步已经走偏的假设。</li><li><strong>工程启发</strong>：当 Agent 针对同一个报错连续修复 3 轮仍在原地打转时，<strong>立刻停止继续追问</strong>——用 <code>git checkout</code> 回滚，清空脏上下文并从源头重新定位问题。</li><li><strong>阅读评级</strong>：<code>速览</code> ｜ <strong>长期价值</strong>：中高。随着模型长程推理能力提升，单次试错上限会放宽，但“早停回滚 + 上下文隔离”仍是防失控的核心工程纪律。</li></ul>
+<h3>1. Zero-Data On-Policy Self-Evolution of Large Language Models（<a href="https://huggingface.co/papers/2612.00577" target="_blank" rel="noopener noreferrer">原文</a>）</h3>
+<ul><li><strong>解决什么痛点</strong>：on-policy 自蒸馏需要「问题 + 特权信息」配对来监督模型自己的 rollout，但每对样本的学习价值取决于当前模型状态，人工策展成本高且很快失效。</li><li><strong>核心思路直觉</strong>：让模型兼任出题人——专门围绕「自己作为解题者容易忽略的策略」合成问题，并把该策略写成只有教师能看到的提示；合成器的 GRPO 奖励来自这些题是否真的暴露了学生的盲区。于是数据不再需要外部供给，且始终对准当前能力缺口。</li><li><strong>工程启发</strong>：做自训练/自对齐流水线时，可以把「数据生成器」和「解题器」显式分离并给生成器单独设奖励，避免用固定数据集反复训练已掌握的能力。</li><li><strong>阅读评级</strong>：<code>建议精读</code> ｜ <strong>长期价值</strong>：思路成立性强——只要模型仍有能力盲区，「自出题 + 特权提示」的框架就不依赖外部数据规模，模型变强后依然适用，只是盲区位置会迁移。</li></ul>
+<h3>2. AgentDoG2: An Efficient Alignment Framework for Emergent Risk in Long-Horizon Agent Tasks（<a href="https://huggingface.co/papers/2611.41434" target="_blank" rel="noopener noreferrer">原文</a>）</h3>
+<ul><li><strong>解决什么痛点</strong>：长程 Agent 任务的风险不再是单步越界，而是执行过程中逐步累积、隐蔽的目标偏移与操纵，现有安全分类法覆盖不到。</li><li><strong>核心思路直觉</strong>：先更新 agentic 安全分类法（ATBench-Pro）把长程涌现风险纳入，再构建 ManipulationArena 专门制造「目标操纵」场景，让风险可被系统化评测与缓解，而不是靠事后人工发现。</li><li><strong>工程启发</strong>：给长程 Agent 加安全护栏时，评测集要覆盖「多步之后目标是否仍一致」，而非只检查单步输出；可把目标一致性检查做成周期性断言。</li><li><strong>阅读评级</strong>：<code>速览</code> ｜ <strong>长期价值</strong>：长程任务越普及，这类「过程级风险」评测越重要；但具体分类法会随 Agent 形态演化而需迭代。</li></ul>
 <h2>🧪 今日 15 分钟小实验</h2>
-<p>选一个你正在维护的代码目录：</p>
-<ol><li>在根目录放一份 10 行以内的 <code>AGENTS.md</code>，写明<strong>一键测试/校验命令</strong>；</li><li>用 <code>/grill-me</code> 让你的本地 Agent 针对一个小需求先采访你 5 分钟，输出简短 <code>spec.md</code>；</li><li>让它按计划改完并<strong>自己跑通验收命令</strong>后再交给你审查 <code>git diff</code>，亲身对比与传统直接提问的返工差异。</li></ol>
+<p>挑一个你项目里已知的性能热点函数（哪怕只是个小脚本），走一遍 <code>fast-anything</code> 的最小流程：先用 profiler 确认它确实是热点，再把该函数与 10~20 组输入输出样例交给你的 coding agent，要求它产出 Rust 实现 + 逐组比对的等价性测试。15 分钟内你至少能验证两件事：热点判断是否准确，以及 agent 生成的等价性测试是否真的能抓住边界差异。</p>
         </article>
         <div class="pager"><span></span><span></span></div>
         

@@ -179,27 +179,26 @@ th { background: var(--surface-2); font-weight: 600; }
     
     <div class="section-title">工作日日报归档（共 1 期）</div>
     <div id="digest-list">
-      <a class="digest-item" data-search="2026-12-02 编码 agent 的“先访谈再施工”工作流、mcp 瘦身与动态沙箱研究观察 首期样刊（60% 实战技巧与开源工具 + 40% 前沿研究）：拆解 /grill-me 技能包与 mcp 最小返回原则，解读终端编码 agent 环境演化与 test-time scaling 瓶颈。 agent实战 开源工具 harness工程 llm研究 # 2026-12-02｜编码 agent 的“先访谈再施工”工作流、mcp 瘦身与动态沙箱研究观察
+      <a class="digest-item" data-search="2026-12-02 agent harness 图解、热函数 rust 化与零数据自进化 今日精选 agent harness 可视化拆解、fast-anything 热函数 rust 化工作流、skill-distill 会话蒸馏技能，以及零数据 on-policy 自进化与长程 agent 风险对齐两篇论文。 agent实战 开源工具 llm研究 # 2026-12-02｜agent harness 图解、热函数 rust 化与零数据自进化
 
 ## ⚡ 今日速览（1 分钟抓重点）
-- **看点 1**：开工前用 `/grill-me` 强迫 agent 反过来拷问需求，能用 10 分钟前期摩擦省掉后面 80% 返工。
-- **看点 2**：接入多个 mcp 工具时，“让 agent 先写过滤脚本再返回摘要”比直接灌原始 json 省下数倍上下文且显著降低幻觉。
-- **看点 3**：近期顶流研究指向同一个共识——拉长推理步数或盲目并发采样没有免费午餐，决定 agent 上限的是可执行验证闭环与干净的上下文护栏。
+- **看点 1**：`fast-anything` 给出「别整体重写，只把最慢的 5% 交给 coding agent 移植成 rust 并做行为等价验证」的可复用工作流，配套 agent-skills 生态。
+- **看点 2**：opse 让模型自己当出题人，围绕「作为解题者会忽略的策略」合成问题并只给教师看提示，实现零外部数据的 on-policy 自进化。
+- **看点 3**：agentdog2 把长程 agent 的安全风险从「单步越界」扩展到「目标操纵 + 长程漂移」，并给出可评测的 atbench-pro 与 manipulationarena。
 
 ## 🛠️ agent 实用技巧与热门开源工具
 
-### 1. 用“主动制造摩擦”终结返工：`/grill-me` 技能实战（[mattpocock/skills](https://github.com/mattpocock/skills) · [antigravity docs](https://antigravity.google/docs)）
-- **解决痛点**：给编码 agent 一句模糊需求就让它直接改代码，往往产出偏离预期的“一次性垃圾”，反复修改反而越改越乱。
-- **核心原理**：将需求拆解成一颗“设计决策树”，在写第一行代码前强迫模型围绕架构边界、异常分支和交互细节逐轮向人类发问，先把隐性假设全部显式锁死。
-- **立刻上手**：下次启动新功能或脚本前，在 antigravity / claude code / codex 中直接这样起手：
+### 1. a visual guide to agent harnesses（[原文](https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-agent-harnesses)）
+- **解决痛点**：多数人对「agent 框架」的认知停留在 prompt + 工具调用，说不清 harness 里循环、状态、工具路由、上下文裁剪各自负责什么，导致调 bug 时无从下手。
+- **核心原理**：把 agent 运行时拆成可视化组件——主循环、工具注册与调度、上下文/记忆管理、终止与重试策略，用图的方式呈现数据在组件间的流转，从而定位「是循环设计问题还是工具契约问题」。
+- **立刻上手**：读完后对照自己的 agent 画一张同构草图，逐项标注现状：
   ```text
-  /grill-me 我想在当前仓库加一个每日 markdown 转静态网页并带全文搜索的构建脚本。先别写代码，逐轮把边界条件、目录约定和兼容性问题问清楚，对齐后再输出 docs/spec.md。
-  ```
-- **避坑" href="daily/2026-12-02.html" style="text-decoration:none;color:inherit;display:block;">
+  [ ] 主循环：最大步数 / 提前终止条件 / 失败重试
+  [ ] 工具层：sch" href="daily/2026-12-02.html" style="text-decoration:none;color:inherit;display:block;">
               <div class="card">
-                <div class="card-meta"><span>2026-12-02</span><span class="tag">最新一期</span><span class="tag">Agent实战</span><span class="tag">开源工具</span><span class="tag">Harness工程</span><span class="tag">LLM研究</span></div>
-                <h3>编码 Agent 的“先访谈再施工”工作流、MCP 瘦身与动态沙箱研究观察</h3>
-                <p>首期样刊（60% 实战技巧与开源工具 + 40% 前沿研究）：拆解 /grill-me 技能包与 MCP 最小返回原则，解读终端编码 Agent 环境演化与 Test-Time Scaling 瓶颈。</p>
+                <div class="card-meta"><span>2026-12-02</span><span class="tag">最新一期</span><span class="tag">Agent实战</span><span class="tag">开源工具</span><span class="tag">LLM研究</span></div>
+                <h3>Agent Harness 图解、热函数 Rust 化与零数据自进化</h3>
+                <p>今日精选 Agent Harness 可视化拆解、fast-anything 热函数 Rust 化工作流、skill-distill 会话蒸馏技能，以及零数据 on-policy 自进化与长程 Agent 风险对齐两篇论文。</p>
               </div>
             </a>
     </div>

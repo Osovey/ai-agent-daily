@@ -177,9 +177,26 @@ th { background: var(--surface-2); font-weight: 600; }
               </div>
             </a>
     
-    <div class="section-title">工作日日报归档（共 1 期）</div>
+    <div class="section-title">工作日日报归档（共 2 期）</div>
     <div id="digest-list">
-      <a class="digest-item" data-search="2026-12-02 agent harness 图解、热函数 rust 化与零数据自进化 今日精选 agent harness 可视化拆解、fast-anything 热函数 rust 化工作流、skill-distill 会话蒸馏技能，以及零数据 on-policy 自进化与长程 agent 风险对齐两篇论文。 agent实战 开源工具 llm研究 # 2026-12-02｜agent harness 图解、热函数 rust 化与零数据自进化
+      <a class="digest-item" data-search="2026-12-03 agent 配置安全审计、arec 录屏上下文与极简 harness 反思 今日精选 rust 安全审计器 safe-anything、agent 可读录屏 clipy、claude code 远程 mcp 与 review.md 更新、代码驱动 svg 绘图技巧，以及 freehand 极简 harness 与编码 agent 反馈上限两篇研究。 agent实战 开源工具 llm研究 # 2026-12-03｜agent 配置安全审计、arec 录屏上下文与极简 harness 反思
+
+## ⚡ 今日速览（1 分钟抓重点）
+- **看点 1**：`safe-anything` 用纯 rust 把 sast、密钥/依赖扫描和「ai agent 危险配置审计」（如未锁版本 mcp、`bypasspermissions`）打包进同一个 cli 与 mcp server。
+- **看点 2**：`clipy` 把屏幕录制和 playwright 测试直接转成带时间戳 markdown 与关键帧的 `.arec` 包，让本地 coding agent 不用硬啃原始视频也能看懂 ui bug。
+- **看点 3**：今日两篇 agent 研究同时给「过度脚手架」泼了冷水——微软等提出 `freehand` 证明前沿模型配极简 4 原语 harness 反而更快更省钱，另一篇实证指出难题上 best-of-n 并行采样普遍强于串行多轮自我反思。
+
+## 🛠️ agent 实用技巧与热门开源工具
+
+### 1. safe-anything：给代码和 ai agent 配置一起做安全体检（[仓库](https://github.com/erkamyaman/safe-anything)）
+- **解决痛点**：传统安全扫描只管业务代码和依赖，却管不到项目里越权放行的 `.mcp.json`、明文 bearer token，或是带 `--dangerously-skip-permissions` 的 agent 配置，很容易在本地调试或自动化流程中埋雷。
+- **核心原理**：基于 rust 实现的单二进制审计器，内置 110 条规则、支持 9 种编程语言与 15 种 lockfile 格式（可联网查 osv.dev，也可离线跑）。除了常规注入、ssrf、硬编码密钥与 `." href="daily/2026-12-03.html" style="text-decoration:none;color:inherit;display:block;">
+              <div class="card">
+                <div class="card-meta"><span>2026-12-03</span><span class="tag">最新一期</span><span class="tag">Agent实战</span><span class="tag">开源工具</span><span class="tag">LLM研究</span></div>
+                <h3>Agent 配置安全审计、AREC 录屏上下文与极简 Harness 反思</h3>
+                <p>今日精选 Rust 安全审计器 safe-anything、Agent 可读录屏 clipy、Claude Code 远程 MCP 与 REVIEW.md 更新、代码驱动 SVG 绘图技巧，以及 Freehand 极简 Harness 与编码 Agent 反馈上限两篇研究。</p>
+              </div>
+            </a><a class="digest-item" data-search="2026-12-02 agent harness 图解、热函数 rust 化与零数据自进化 今日精选 agent harness 可视化拆解、fast-anything 热函数 rust 化工作流、skill-distill 会话蒸馏技能，以及零数据 on-policy 自进化与长程 agent 风险对齐两篇论文。 agent实战 开源工具 llm研究 # 2026-12-02｜agent harness 图解、热函数 rust 化与零数据自进化
 
 ## ⚡ 今日速览（1 分钟抓重点）
 - **看点 1**：`fast-anything` 给出「别整体重写，只把最慢的 5% 交给 coding agent 移植成 rust 并做行为等价验证」的可复用工作流，配套 agent-skills 生态。
@@ -196,7 +213,7 @@ th { background: var(--surface-2); font-weight: 600; }
   [ ] 主循环：最大步数 / 提前终止条件 / 失败重试
   [ ] 工具层：sch" href="daily/2026-12-02.html" style="text-decoration:none;color:inherit;display:block;">
               <div class="card">
-                <div class="card-meta"><span>2026-12-02</span><span class="tag">最新一期</span><span class="tag">Agent实战</span><span class="tag">开源工具</span><span class="tag">LLM研究</span></div>
+                <div class="card-meta"><span>2026-12-02</span><span class="tag">Agent实战</span><span class="tag">开源工具</span><span class="tag">LLM研究</span></div>
                 <h3>Agent Harness 图解、热函数 Rust 化与零数据自进化</h3>
                 <p>今日精选 Agent Harness 可视化拆解、fast-anything 热函数 Rust 化工作流、skill-distill 会话蒸馏技能，以及零数据 on-policy 自进化与长程 Agent 风险对齐两篇论文。</p>
               </div>

@@ -8,83 +8,104 @@
 
 - **[AI 与 Agent 实战进阶指南：从“陪聊工具”到“本地工程搭档”](guides/ai-agent-practical-guide.md)** — 系统拆解底层模型、云端对话窗与本地智能体三层架构，讲透斜杠命令（/grill-me、/plan、/compact、/review）、上下文工程、验证闭环、Rules/Skills/MCP 与高质量 X 信息源。
 
-## 🔥 最新一期日报（2026-12-02）
+## 🔥 最新一期日报（2026-12-03）
 
-> 完整归档文件：[daily/2026-12/2026-12-02.md](daily/2026-12/2026-12-02.md)
+> 完整归档文件：[daily/2026-12/2026-12-03.md](daily/2026-12/2026-12-03.md)
 
-## 2026-12-02｜Agent Harness 图解、热函数 Rust 化与零数据自进化
+## 2026-12-03｜Agent 配置安全审计、AREC 录屏上下文与极简 Harness 反思
 
 ### ⚡ 今日速览（1 分钟抓重点）
-- **看点 1**：`fast-anything` 给出「别整体重写，只把最慢的 5% 交给 coding agent 移植成 Rust 并做行为等价验证」的可复用工作流，配套 agent-skills 生态。
-- **看点 2**：OPSE 让模型自己当出题人，围绕「作为解题者会忽略的策略」合成问题并只给教师看提示，实现零外部数据的 on-policy 自进化。
-- **看点 3**：AgentDoG2 把长程 Agent 的安全风险从「单步越界」扩展到「目标操纵 + 长程漂移」，并给出可评测的 ATBench-Pro 与 ManipulationArena。
+- **看点 1**：`safe-anything` 用纯 Rust 把 SAST、密钥/依赖扫描和「AI Agent 危险配置审计」（如未锁版本 MCP、`bypassPermissions`）打包进同一个 CLI 与 MCP Server。
+- **看点 2**：`clipy` 把屏幕录制和 Playwright 测试直接转成带时间戳 Markdown 与关键帧的 `.arec` 包，让本地 Coding Agent 不用硬啃原始视频也能看懂 UI Bug。
+- **看点 3**：今日两篇 Agent 研究同时给「过度脚手架」泼了冷水——微软等提出 `Freehand` 证明前沿模型配极简 4 原语 Harness 反而更快更省钱，另一篇实证指出难题上 Best-of-N 并行采样普遍强于串行多轮自我反思。
 
 ### 🛠️ Agent 实用技巧与热门开源工具
 
-#### 1. A Visual Guide to Agent Harnesses（[原文](https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-agent-harnesses)）
-- **解决痛点**：多数人对「Agent 框架」的认知停留在 prompt + 工具调用，说不清 harness 里循环、状态、工具路由、上下文裁剪各自负责什么，导致调 bug 时无从下手。
-- **核心原理**：把 Agent 运行时拆成可视化组件——主循环、工具注册与调度、上下文/记忆管理、终止与重试策略，用图的方式呈现数据在组件间的流转，从而定位「是循环设计问题还是工具契约问题」。
-- **立刻上手**：读完后对照自己的 Agent 画一张同构草图，逐项标注现状：
-  ```text
-  [ ] 主循环：最大步数 / 提前终止条件 / 失败重试
-  [ ] 工具层：schema 校验 / 超时 / 幂等性
-  [ ] 上下文：裁剪策略 / 压缩触发阈值 / 关键状态持久化
-  [ ] 观测：每步输入输出是否可回放
-  ```
-  缺哪一项，就先补哪一项，而不是急着换框架。
-- **避坑提醒**：这是概念图解而非可直接跑的库，别指望复制代码；重点在建立排查心智模型。
-
-#### 2. fast-anything：只把最慢的 5% 交给 Agent 移植成 Rust（[仓库](https://github.com/EL4CTEO/fast-anything)）
-- **解决痛点**：性能瓶颈出现时，团队常陷入「整体重写」的冲动，成本高、风险大；实际热点往往集中在极少数函数上。
-- **核心原理**：先 profile 定位热点函数，再让 coding agent 把这些函数逐个移植到 Rust，最后用等价性测试证明行为一致——把「重写」缩小为「可验证的局部替换」，风险与工作量都随热点比例线性下降。
-- **立刻上手**：最小复现流程（按原文机制）：
-  ```bash
-  # 1. 先 profile，拿到热点函数清单（按你的语言选 profiler）
-  # 2. 把单个热点函数 + 其输入输出样例交给 coding agent
-  # 3. 要求 agent 产出：Rust 实现 + 与原实现对比的等价性测试
-  # 4. 通过后再替换调用点，逐个推进，不要批量替换
-  ```
-  提示词模板：`这是函数 X 及其 20 组输入输出样例。请用 Rust 重写，并生成一个测试逐组比对输出完全一致；不要改动函数签名语义。`
-- **避坑提醒**：等价性测试必须覆盖边界输入（空值、溢出、浮点精度），否则「行为一致」只是假象；跨语言调用边界本身也有开销，热点太小反而不划算。
-
-#### 3. skill-distill：把一次成功的 Agent 会话蒸馏成可复用 Skill（[仓库](https://github.com/sybil-solutions/skill-distill)）
-- **解决痛点**：在 Claude Code / Codex 里跑通一次复杂任务后，经验留在会话里，换个模型或换个人就复现不了。
-- **核心原理**：从一次高质量会话中抽取任务步骤、关键决策与工具调用序列，压缩成结构化 skill 描述，使开放权重模型也能按步骤复现同类任务——本质是把「隐式过程知识」显式化为可分发资产。
+#### 1. safe-anything：给代码和 AI Agent 配置一起做安全体检（[仓库](https://github.com/erkamyaman/safe-anything)）
+- **解决痛点**：传统安全扫描只管业务代码和依赖，却管不到项目里越权放行的 `.mcp.json`、明文 Bearer Token，或是带 `--dangerously-skip-permissions` 的 Agent 配置，很容易在本地调试或自动化流程中埋雷。
+- **核心原理**：基于 Rust 实现的单二进制审计器，内置 110 条规则、支持 9 种编程语言与 15 种 lockfile 格式（可联网查 OSV.dev，也可离线跑）。除了常规注入、SSRF、硬编码密钥与 `.env` 泄漏检测外，专门针对 Agent 生态检查未锁定版本的 `npx`/`uvx`/`docker` MCP 启动命令、远程 HTTP MCP 端点及权限绕过配置，并提供 CLI、MCP Server、Claude Code 插件和 GitHub Action 四种接法。
 - **立刻上手**：
   ```bash
-  # 按仓库说明安装后，指向一次成功会话的记录
-  # 产出物为一个 skill 描述文件，交给目标模型按步执行
-  # 验证方式：用开放权重模型跑一遍，对比与原会话的关键步骤是否一致
-  ```
-- **避坑提醒**：蒸馏质量强依赖源会话本身是否干净；含大量试错分支的会话会污染 skill，建议先手工裁剪再蒸馏。
+  # 1. 免安装直接在当前项目跑一遍安全体检（离线模式跳过 OSV 查询）
+  npx safe-anything . --offline --severity medium
 
-#### 4. Codex CLI 0.173.0：MCP 连接默认共享（[Release](https://github.com/openai/codex/releases/tag/rust-v0.173.0)）
-- **解决痛点**：多会话/多任务下重复建立 MCP 连接，启动慢且资源浪费；老版本本地 MCP server 还常因握手顺序不兼容而失败。
-- **核心原理**：默认在会话间共享 MCP 连接，并对要求 `initialize` 必须为首个请求的旧版本地 server 做兼容处理，减少重复握手。
-- **立刻上手**：升级后若你的本地 MCP server 之前连不上，先确认版本 ≥ 0.173.0 再重试，无需改配置。
-- **避坑提醒**：连接共享意味着状态可能跨会话残留，对有状态 MCP server 需留意隔离性。
+  # 2. 注册为 Claude Code / Codex 的本地 MCP Server（提供 scan / list_rules 工具）
+  cargo install safe-anything
+  claude mcp add safe-anything -- safe-anything mcp
+
+  # 3. 或者在 Claude Code 内作为插件安装
+  # /plugin marketplace add erkamyaman/safe-anything
+  # /plugin install safe-anything@safe-anything
+  ```
+- **避坑提醒**：静态规则对复杂跨文件数据流仍可能有误报或漏报，建议在 CI 中配合 `--sarif` 输出或 `--fail-on` 控制阻断阈值，别把规则告警当成唯一防线。
+
+#### 2. clipy：让 Coding Agent 原生「读懂」录屏与 UI 测试现场（[仓库](https://github.com/clipy-recorder/clipy)）
+- **解决痛点**：修前端或端到端 UI Bug 时，口头描述半天 Agent 还是猜不对，直接把几分钟的视频喂给模型又极其耗 Token 且容易漏掉关键点击瞬间。
+- **核心原理**：`clipy`（1880★，Rust）推出面向 Agent 的轻量格式 **AREC（`recording.arec`）**——把录屏转化为带时间戳的 Markdown 字幕转录、关键交互帧截图和诊断元数据，再通过 `@clipy/cli` 与本地 MCP Server 暴露给 Claude Code、Codex、Cursor 等工具，把「看视频」变成「读结构化现场记录」。
+- **立刻上手**：
+  ```bash
+  # 安装 CLI 并一键接入当前使用的 Coding Agent（支持 claude / codex / cursor / windsurf）
+  npm install -g @clipy/cli@latest
+  clipy setup claude
+
+  # 把本地录屏转成 Agent 可读的 recording.arec + 关键帧 bundle
+  clipy context import demo.mov --local
+
+  # 包裹端到端测试：跑通自动存证，失败则中止上传
+  clipy session run --url http://localhost:3000 -- npx playwright test
+  ```
+- **避坑提醒**：`--local` 本地转写依赖本机语音模型；若使用云端分享链接（在链接末尾拼 `.arec` 读取），注意录屏中不要暴露本地敏感环境变量或真实账号信息。
+
+#### 3. Claude Code v2.1.333–v2.1.335：远程 MCP 直连与 `REVIEW.md` 本地化（[Release](https://github.com/anthropics/claude-code/releases/tag/v2.1.335)）
+- **解决痛点**：命令行和网页端之间同步远程 MCP 连接器繁琐，同时本地 `/code-review` 缺少与仓库强绑定的团队审查基线。
+- **核心原理**：`v2.1.335` 新增 `claude mcp add --web`，支持在终端直接把远程 MCP 服务登记为 claude.ai 连接器（付费计划可用），并为 `/model`、`/effort`、`/mcp`、`/advisor`、`/tui`、`/color` 加入 Tab 参数补全与全屏路径点击打开；结合 `v2.1.333`（[Release](https://github.com/anthropics/claude-code/releases/tag/v2.1.333)）落地的根目录 `REVIEW.md` 支持与「单停工作流中某个子 Agent 而不打断同行」，本地多 Agent 协作与审查可控性明显增强。
+- **立刻上手**：
+  ```bash
+  # 在仓库根目录放一份 REVIEW.md（定义项目代码审查规范），本地直接触发
+  # /code-review
+
+  # 把远程 MCP 添加为网页端连接器，或添加本地 stdio MCP
+  claude mcp add --web <server-name> <url>
+  claude mcp add --transport http <server-name> <url>
+  ```
+- **避坑提醒**：`--web` 仅适用于付费计划下的远程连接器；`REVIEW.md` 目前读取默认分支根目录规则，多团队子目录差异规范需留意版本覆盖范围。
+
+#### 4. 代码驱动绘图：用文本 LLM 写 SVG/HTML 比生图模型更实用（[原文](https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/)）
+- **解决痛点**：用像素生图模型做技术架构图、海报或 UI 配图时，文字经常糊成乱码，想改某个标签或对齐像素还得整张重抽或折腾局部重绘。
+- **核心原理**：Simon Willison 实测指出，新一代文本推理模型已经具备足够强的空间布局与视觉代码生成能力——让它输出 **SVG 或 HTML/CSS** 而非位图，所有字体、路径、色块和图层都天然可版本控制、可精确微调，改一个词只需改一行代码，彻底绕开位图模型的不可控随机性。
+- **立刻上手**：在你的 Coding Agent 里直接用这段提示词生成可编辑配图：
+  ```text
+  请用单个自包含的 SVG 文件绘制一张【主题：Agent 主循环与工具沙盒架构图】：
+  1. 画布 1200x675，使用清晰的无衬线字体，禁止文字重叠或超出边界；
+  2. 所有模块用 <g id="..."> 语义分组并附简短注释，配色克制（深灰底/浅灰卡片/单一强调色）；
+  3. 输出后用无头浏览器或预览打开检查排版，只针对错位节点做局部 diff 修改。
+  ```
+- **避坑提醒**：此法适合结构图、海报、数据看板与矢量图标，不适合写实摄影或复杂光影插画；模型生成 SVG 后最好渲染成图看一眼实际边界。
 
 ### 🔬 LLM / Agent 前沿研究与工程洞察
 
-#### 1. Zero-Data On-Policy Self-Evolution of Large Language Models（[原文](https://huggingface.co/papers/2612.00577)）
-- **解决什么痛点**：on-policy 自蒸馏需要「问题 + 特权信息」配对来监督模型自己的 rollout，但每对样本的学习价值取决于当前模型状态，人工策展成本高且很快失效。
-- **核心思路直觉**：让模型兼任出题人——专门围绕「自己作为解题者容易忽略的策略」合成问题，并把该策略写成只有教师能看到的提示；合成器的 GRPO 奖励来自这些题是否真的暴露了学生的盲区。于是数据不再需要外部供给，且始终对准当前能力缺口。
-- **工程启发**：做自训练/自对齐流水线时，可以把「数据生成器」和「解题器」显式分离并给生成器单独设奖励，避免用固定数据集反复训练已掌握的能力。
-- **阅读评级**：`建议精读` ｜ **长期价值**：思路成立性强——只要模型仍有能力盲区，「自出题 + 特权提示」的框架就不依赖外部数据规模，模型变强后依然适用，只是盲区位置会迁移。
+#### 1. Freehand: The Bitter Lesson Comes to Agent Harnesses（[论文](https://arxiv.org/abs/2612.02442v1) / [代码](https://github.com/microsoft/FreeHand)）
+- **解决什么痛点**：主流 Agent Harness（如 Codex、Claude Code、Gemini CLI 等官方脚手架）在模型看到任务之前就替它做好了大量硬编码决定——超长系统提示词规定套路、固定工具集与死板超时、固定阈值触发上下文压缩。作者指出，这套重脚手架在弱模型上是「拐杖」，到了前沿模型身上却成了「牢笼」。
+- **核心思路直觉**：把 Rich Sutton 的「苦涩的教训」搬进 Agent Harness 设计，微软研究院联合西安交大、浙大、复旦团队提出极简脚手架 **Freehand**，只保留 4 个裸原语：① ~200 词极简系统说明；② 单个原始 Bash 工具（由模型自行决定执行流与命令超时）；③ 模型可主动编辑、裁剪的自管理记忆历史；④ 每轮展示上下文体积、Token 消耗、耗时与成本的运行仪表盘。在 5 大基准（Terminal-Bench 4、OSWorld 2.1 等）和 3 个前沿模型家族上的 11 组评测中，Freehand 全部反超模型各自的第一方 Harness，均分高出 **5.1 分**、平均成本降低 **49%**、执行速度快 **17%～62%**；但换到较弱模型时，预设重脚手架依然占优。
+- **工程启发**：如果你正在给前沿大模型自研 Agent Runtime，先做「减法实验」——把硬编码的多步工作流、强制摘要阈值和繁琐工具拆装先删掉一半，只给模型原始执行环境 + 成本/上下文自观测面板，往往比继续堆规则提效更明显；仅在对弱模型兜底时保留强约束脚手架。
+- **阅读评级**：`建议精读` ｜ **长期价值**：极高——随着底层模型规划与上下文管理能力继续翻倍，这篇揭示「重脚手架负收益」的实证结论不仅依然成立，甚至会成为未来 Agent 架构简化的基准坐标。
 
-#### 2. AgentDoG2: An Efficient Alignment Framework for Emergent Risk in Long-Horizon Agent Tasks（[原文](https://huggingface.co/papers/2611.41434)）
-- **解决什么痛点**：长程 Agent 任务的风险不再是单步越界，而是执行过程中逐步累积、隐蔽的目标偏移与操纵，现有安全分类法覆盖不到。
-- **核心思路直觉**：先更新 agentic 安全分类法（ATBench-Pro）把长程涌现风险纳入，再构建 ManipulationArena 专门制造「目标操纵」场景，让风险可被系统化评测与缓解，而不是靠事后人工发现。
-- **工程启发**：给长程 Agent 加安全护栏时，评测集要覆盖「多步之后目标是否仍一致」，而非只检查单步输出；可把目标一致性检查做成周期性断言。
-- **阅读评级**：`速览` ｜ **长期价值**：长程任务越普及，这类「过程级风险」评测越重要；但具体分类法会随 Agent 形态演化而需迭代。
+#### 2. When Does Feedback Help? Evaluating Feedback for Iterative Refinement in Coding Agents（[论文](https://arxiv.org/abs/2612.02313v1)）
+- **解决什么痛点**：大家普遍默认「让 Coding Agent 多轮看报错、自我反思并迭代修改」就能不断突破能力上限，但工程里经常遇到越改越乱、Token 烧光却解不出难题的情况，却没人系统对比过到底哪种反馈才真正有效。
+- **核心思路直觉**：Capital One 与 USC 团队在跨难度编程测试床上对比了 6 种常见测试时反馈（详细执行日志、总分、自我反思、外部 LLM Code Review、LLM 生成测试用例失败反馈、人类专家真值提示）。结果很反直觉：简单题几乎啥反馈都能修对；中等题上人类提示提分最多（**+40.4%**），自动化方案里 **LLM 自建测试用例的失败反馈（+24.1%）** 最有效；但到了**难题**上，连人类专家写的真值提示也只带来 **+5.3%** 的微弱提升（LLM 自建测试为 **+20.4%**），且在**同等算力预算下，Best-of-N 并行采样全面击败所有串行迭代反馈方法**。作者称这为「串行精炼的幻觉」——迭代修正本质上只是条件重采样（纠正粗心或格式失误），很难凭环境反馈跨越模型自身的能力天花板。
+- **工程启发**：不要对高难度编码任务无脑拉长单线程「反思—修改—重跑」循环（超过 2~3 轮往往只剩边际噪音）；在预算允许时，优先把算力切分成多个独立初始路径做 **Best-of-N 并行探索**，再配合自动化生成的边界测试用例筛选结果。
+- **阅读评级**：`建议精读` ｜ **长期价值**：高——揭示了测试时计算在「串行反馈」与「并行采样」之间的本质差异，只要采样多样性仍有价值，这套预算分配原则就不会过时。
 
 ### 🧪 今日 15 分钟小实验
-挑一个你项目里已知的性能热点函数（哪怕只是个小脚本），走一遍 `fast-anything` 的最小流程：先用 profiler 确认它确实是热点，再把该函数与 10~20 组输入输出样例交给你的 coding agent，要求它产出 Rust 实现 + 逐组比对的等价性测试。15 分钟内你至少能验证两件事：热点判断是否准确，以及 agent 生成的等价性测试是否真的能抓住边界差异。
+用 `safe-anything` 给你的本地项目和 Agent 配置文件做一次「无痛安全快检」：
+1. 在你正在开发的一个仓库根目录运行 `npx safe-anything . --offline`，重点看它报出的两类问题：源码/lockfile 漏洞 vs `.mcp.json` / Agent 权限配置风险（例如未锁版本的 `npx` 启动命令或明文密钥）。
+2. 如果你用 Claude Code 或 Codex，尝试执行 `claude mcp add safe-anything -- safe-anything mcp`（需先 `cargo install safe-anything`），然后直接让 Agent 在提交代码前自己调用一次 `scan` 工具。15 分钟内你就能摸清当前工作区有哪些「Agent 侧隐蔽配置债」。
 
 ## 📅 工作日日报归档（周一至周五 08:00）
 
 | 日期 | 本期主题 | 核心看点 | 阅读 |
 | :--- | :--- | :--- | :--- |
+| `2026-12-03` | Agent 配置安全审计、AREC 录屏上下文与极简 Harness 反思 | 今日精选 Rust 安全审计器 safe-anything、Agent 可读录屏 clipy、Claude Code 远程 MCP 与 REVIEW.md 更新、代码驱动 SVG 绘图技巧，以及 Freehand 极简 Harness 与编码 Agent 反馈上限两篇研究。 | [Markdown](daily/2026-12/2026-12-03.md) / [网页版](https://Osovey.github.io/ai-agent-daily/daily/2026-12-03.html) |
 | `2026-12-02` | Agent Harness 图解、热函数 Rust 化与零数据自进化 | 今日精选 Agent Harness 可视化拆解、fast-anything 热函数 Rust 化工作流、skill-distill 会话蒸馏技能，以及零数据 on-policy 自进化与长程 Agent 风险对齐两篇论文。 | [Markdown](daily/2026-12/2026-12-02.md) / [网页版](https://Osovey.github.io/ai-agent-daily/daily/2026-12-02.html) |
 
 ---

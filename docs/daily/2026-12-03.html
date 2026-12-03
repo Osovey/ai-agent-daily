@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>2026-12-03 Agent 配置安全审计、AREC 录屏上下文与极简 Harness 反思 · AI &amp; Agent Daily</title>
+  <link rel="alternate" type="application/rss+xml" title="AI &amp; Agent Daily RSS" href="../feed.xml" />
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #475569;
+  --faint: #64748b;
+  --accent: #2563eb;
+  --accent-bg: #eff6ff;
+  --weekly: #7c3aed;
+  --weekly-bg: #f5f3ff;
+  --code-bg: #0f172a;
+  --code-fg: #e2e8f0;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --border: #28354e;
+  --text: #f1f5f9;
+  --muted: #cbd5e1;
+  --faint: #94a3b8;
+  --accent: #60a5fa;
+  --accent-bg: #172554;
+  --weekly: #c4b5fd;
+  --weekly-bg: #2e1065;
+  --code-bg: #020617;
+  --code-fg: #e2e8f0;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.nav {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+}
+.nav-inner {
+  max-width: 920px; margin: 0 auto; padding: 12px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.brand { font-weight: 700; font-size: 16px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+.brand-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--accent); display: inline-block; }
+.nav-links { display: flex; align-items: center; gap: 14px; font-size: 14px; }
+.theme-btn, .share-btn {
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  border-radius: 8px; padding: 5px 11px; font-size: 13px; cursor: pointer; font-weight: 500;
+}
+.share-btn { background: var(--accent-bg); color: var(--accent); border-color: transparent; }
+.share-btn:hover { opacity: 0.9; }
+.container { max-width: 920px; margin: 0 auto; padding: 28px 20px 64px; }
+.hero {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 28px; margin-bottom: 24px;
+}
+.hero h1 { margin: 0 0 8px; font-size: 28px; line-height: 1.25; }
+.hero p { margin: 0 0 18px; color: var(--muted); font-size: 15px; }
+.search-box {
+  width: 100%; padding: 11px 14px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  font-size: 14px; outline: none;
+}
+.search-box:focus { border-color: var(--accent); }
+.section-title {
+  font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--faint); margin: 28px 0 12px;
+}
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 20px 22px; margin-bottom: 14px; transition: border-color 0.15s;
+}
+.card:hover { border-color: var(--accent); }
+.card-meta { font-size: 12.5px; color: var(--faint); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.tag {
+  background: var(--accent-bg); color: var(--accent); font-size: 11.5px;
+  padding: 2px 8px; border-radius: 999px; font-weight: 600;
+}
+.tag-weekly { background: var(--weekly-bg); color: var(--weekly); }
+.card h2, .card h3 { margin: 0 0 8px; font-size: 18px; line-height: 1.4; }
+.card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+.article {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 30px 32px;
+}
+.article h1 { font-size: 26px; margin: 0 0 16px; line-height: 1.35; }
+.article h2 { font-size: 19px; margin: 28px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+.article h3 { font-size: 16px; margin: 20px 0 8px; }
+.article p { margin: 0 0 14px; color: var(--text); font-size: 15px; }
+.article ul, .article ol { margin: 0 0 16px; padding-left: 22px; }
+.article li { margin-bottom: 8px; font-size: 15px; }
+.article blockquote {
+  margin: 16px 0; padding: 12px 16px; border-left: 4px solid var(--accent);
+  background: var(--surface-2); border-radius: 0 10px 10px 0; color: var(--muted); font-size: 14.5px;
+}
+.article code {
+  background: var(--surface-2); padding: 2px 6px; border-radius: 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em;
+}
+.code-wrap { position: relative; margin: 16px 0; }
+.code-wrap pre {
+  background: var(--code-bg); color: var(--code-fg); padding: 16px; border-radius: 10px;
+  overflow-x: auto; margin: 0; font-size: 13.5px; line-height: 1.6;
+}
+.code-wrap pre code { background: transparent; padding: 0; color: inherit; }
+.copy-btn {
+  position: absolute; top: 8px; right: 10px; font-size: 12px;
+  background: #334155; color: #f8fafc; border: none; border-radius: 6px;
+  padding: 4px 9px; cursor: pointer;
+}
+.code-lang {
+  position: absolute; top: 10px; left: 14px; font-size: 11px; color: #94a3b8;
+  font-family: ui-monospace, monospace; text-transform: uppercase;
+}
+.code-lang ~ pre { padding-top: 34px; }
+.table-wrap { overflow-x: auto; margin: 16px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; }
+th { background: var(--surface-2); font-weight: 600; }
+.pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+.btn {
+  display: inline-block; padding: 8px 14px; border-radius: 9px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 14px;
+}
+.btn:hover { border-color: var(--accent); text-decoration: none; }
+.footer { text-align: center; color: var(--faint); font-size: 13px; margin-top: 36px; }
+@media (max-width: 640px) {
+  .article { padding: 20px 18px; }
+  .hero { padding: 20px 18px; }
+  .hero h1 { font-size: 22px; }
+  .article h1 { font-size: 21px; }
+}
+</style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="../index.html"><span class="brand-dot"></span>AI &amp; Agent Daily</a>
+      <nav class="nav-links">
+        <a href="../index.html">首页</a>
+        <a href="../feed.xml">RSS</a>
+        <a href="https://github.com/Osovey/ai-agent-daily/issues" target="_blank" rel="noopener">讨论区</a>
+        <a href="https://github.com/Osovey/ai-agent-daily" target="_blank" rel="noopener">GitHub</a>
+        <button class="theme-btn" onclick="toggleTheme()">深/浅色</button>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    
+        <div class="top-bar">
+          <div class="card-meta" style="margin-bottom:0;">
+            <a href="../index.html">← 返回首页</a>
+            <span>·</span>
+            <span>2026-12-03</span>
+            <span class="tag">Agent实战</span><span class="tag">开源工具</span><span class="tag">LLM研究</span>
+          </div>
+          <button class="share-btn" onclick="copyDigestSummary(this)">一键复制分享摘要</button>
+        </div>
+        <script id="share-summary-data" type="application/json">{"header": "2026-12-03｜Agent 配置安全审计、AREC 录屏上下文与极简 Harness 反思", "summary": "今日精选 Rust 安全审计器 safe-anything、Agent 可读录屏 clipy、Claude Code 远程 MCP 与 REVIEW.md 更新、代码驱动 SVG 绘图技巧，以及 Freehand 极简 Harness 与编码 Agent 反馈上限两篇研究。", "bullets": ["看点 1：`safe-anything` 用纯 Rust 把 SAST、密钥/依赖扫描和「AI Agent 危险配置审计」（如未锁版本 MCP、`bypassPermissions`）打包进同一个 CLI 与 MCP Server。", "看点 2：`clipy` 把屏幕录制和 Playwright 测试直接转成带时间戳 Markdown 与关键帧的 `.arec` 包，让本地 Coding Agent 不用硬啃原始视频也能看懂 UI Bug。", "看点 3：今日两篇 Agent 研究同时给「过度脚手架」泼了冷水——微软等提出 `Freehand` 证明前沿模型配极简 4 原语 Harness 反而更快更省钱，另一篇实证指出难题上 Best-of-N 并行采样普遍强于串行多轮自我反思。"]}</script>
+        <article class="article">
+          <h1>2026-12-03｜Agent 配置安全审计、AREC 录屏上下文与极简 Harness 反思</h1>
+<h2>⚡ 今日速览（1 分钟抓重点）</h2>
+<ul><li><strong>看点 1</strong>：<code>safe-anything</code> 用纯 Rust 把 SAST、密钥/依赖扫描和「AI Agent 危险配置审计」（如未锁版本 MCP、<code>bypassPermissions</code>）打包进同一个 CLI 与 MCP Server。</li><li><strong>看点 2</strong>：<code>clipy</code> 把屏幕录制和 Playwright 测试直接转成带时间戳 Markdown 与关键帧的 <code>.arec</code> 包，让本地 Coding Agent 不用硬啃原始视频也能看懂 UI Bug。</li><li><strong>看点 3</strong>：今日两篇 Agent 研究同时给「过度脚手架」泼了冷水——微软等提出 <code>Freehand</code> 证明前沿模型配极简 4 原语 Harness 反而更快更省钱，另一篇实证指出难题上 Best-of-N 并行采样普遍强于串行多轮自我反思。</li></ul>
+<h2>🛠️ Agent 实用技巧与热门开源工具</h2>
+<h3>1. safe-anything：给代码和 AI Agent 配置一起做安全体检（<a href="https://github.com/erkamyaman/safe-anything" target="_blank" rel="noopener noreferrer">仓库</a>）</h3>
+<ul><li><strong>解决痛点</strong>：传统安全扫描只管业务代码和依赖，却管不到项目里越权放行的 <code>.mcp.json</code>、明文 Bearer Token，或是带 <code>--dangerously-skip-permissions</code> 的 Agent 配置，很容易在本地调试或自动化流程中埋雷。</li><li><strong>核心原理</strong>：基于 Rust 实现的单二进制审计器，内置 110 条规则、支持 9 种编程语言与 15 种 lockfile 格式（可联网查 OSV.dev，也可离线跑）。除了常规注入、SSRF、硬编码密钥与 <code>.env</code> 泄漏检测外，专门针对 Agent 生态检查未锁定版本的 <code>npx</code>/<code>uvx</code>/<code>docker</code> MCP 启动命令、远程 HTTP MCP 端点及权限绕过配置，并提供 CLI、MCP Server、Claude Code 插件和 GitHub Action 四种接法。</li><li><strong>立刻上手</strong>：</li></ul>
+<div class="code-wrap"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><code>  # 1. 免安装直接在当前项目跑一遍安全体检（离线模式跳过 OSV 查询）
+  npx safe-anything . --offline --severity medium
+
+  # 2. 注册为 Claude Code / Codex 的本地 MCP Server（提供 scan / list_rules 工具）
+  cargo install safe-anything
+  claude mcp add safe-anything -- safe-anything mcp
+
+  # 3. 或者在 Claude Code 内作为插件安装
+  # /plugin marketplace add erkamyaman/safe-anything
+  # /plugin install safe-anything@safe-anything</code></pre></div>
+<ul><li><strong>避坑提醒</strong>：静态规则对复杂跨文件数据流仍可能有误报或漏报，建议在 CI 中配合 <code>--sarif</code> 输出或 <code>--fail-on</code> 控制阻断阈值，别把规则告警当成唯一防线。</li></ul>
+<h3>2. clipy：让 Coding Agent 原生「读懂」录屏与 UI 测试现场（<a href="https://github.com/clipy-recorder/clipy" target="_blank" rel="noopener noreferrer">仓库</a>）</h3>
+<ul><li><strong>解决痛点</strong>：修前端或端到端 UI Bug 时，口头描述半天 Agent 还是猜不对，直接把几分钟的视频喂给模型又极其耗 Token 且容易漏掉关键点击瞬间。</li><li><strong>核心原理</strong>：<code>clipy</code>（1880★，Rust）推出面向 Agent 的轻量格式 <strong>AREC（<code>recording.arec</code>）</strong>——把录屏转化为带时间戳的 Markdown 字幕转录、关键交互帧截图和诊断元数据，再通过 <code>@clipy/cli</code> 与本地 MCP Server 暴露给 Claude Code、Codex、Cursor 等工具，把「看视频」变成「读结构化现场记录」。</li><li><strong>立刻上手</strong>：</li></ul>
+<div class="code-wrap"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><code>  # 安装 CLI 并一键接入当前使用的 Coding Agent（支持 claude / codex / cursor / windsurf）
+  npm install -g @clipy/cli@latest
+  clipy setup claude
+
+  # 把本地录屏转成 Agent 可读的 recording.arec + 关键帧 bundle
+  clipy context import demo.mov --local
+
+  # 包裹端到端测试：跑通自动存证，失败则中止上传
+  clipy session run --url http://localhost:3000 -- npx playwright test</code></pre></div>
+<ul><li><strong>避坑提醒</strong>：<code>--local</code> 本地转写依赖本机语音模型；若使用云端分享链接（在链接末尾拼 <code>.arec</code> 读取），注意录屏中不要暴露本地敏感环境变量或真实账号信息。</li></ul>
+<h3>3. Claude Code v2.1.333–v2.1.335：远程 MCP 直连与 <code>REVIEW.md</code> 本地化（<a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.335" target="_blank" rel="noopener noreferrer">Release</a>）</h3>
+<ul><li><strong>解决痛点</strong>：命令行和网页端之间同步远程 MCP 连接器繁琐，同时本地 <code>/code-review</code> 缺少与仓库强绑定的团队审查基线。</li><li><strong>核心原理</strong>：<code>v2.1.335</code> 新增 <code>claude mcp add --web</code>，支持在终端直接把远程 MCP 服务登记为 claude.ai 连接器（付费计划可用），并为 <code>/model</code>、<code>/effort</code>、<code>/mcp</code>、<code>/advisor</code>、<code>/tui</code>、<code>/color</code> 加入 Tab 参数补全与全屏路径点击打开；结合 <code>v2.1.333</code>（<a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.333" target="_blank" rel="noopener noreferrer">Release</a>）落地的根目录 <code>REVIEW.md</code> 支持与「单停工作流中某个子 Agent 而不打断同行」，本地多 Agent 协作与审查可控性明显增强。</li><li><strong>立刻上手</strong>：</li></ul>
+<div class="code-wrap"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><code>  # 在仓库根目录放一份 REVIEW.md（定义项目代码审查规范），本地直接触发
+  # /code-review
+
+  # 把远程 MCP 添加为网页端连接器，或添加本地 stdio MCP
+  claude mcp add --web &lt;server-name&gt; &lt;url&gt;
+  claude mcp add --transport http &lt;server-name&gt; &lt;url&gt;</code></pre></div>
+<ul><li><strong>避坑提醒</strong>：<code>--web</code> 仅适用于付费计划下的远程连接器；<code>REVIEW.md</code> 目前读取默认分支根目录规则，多团队子目录差异规范需留意版本覆盖范围。</li></ul>
+<h3>4. 代码驱动绘图：用文本 LLM 写 SVG/HTML 比生图模型更实用（<a href="https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/" target="_blank" rel="noopener noreferrer">原文</a>）</h3>
+<ul><li><strong>解决痛点</strong>：用像素生图模型做技术架构图、海报或 UI 配图时，文字经常糊成乱码，想改某个标签或对齐像素还得整张重抽或折腾局部重绘。</li><li><strong>核心原理</strong>：Simon Willison 实测指出，新一代文本推理模型已经具备足够强的空间布局与视觉代码生成能力——让它输出 <strong>SVG 或 HTML/CSS</strong> 而非位图，所有字体、路径、色块和图层都天然可版本控制、可精确微调，改一个词只需改一行代码，彻底绕开位图模型的不可控随机性。</li><li><strong>立刻上手</strong>：在你的 Coding Agent 里直接用这段提示词生成可编辑配图：</li></ul>
+<div class="code-wrap"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><code>  请用单个自包含的 SVG 文件绘制一张【主题：Agent 主循环与工具沙盒架构图】：
+  1. 画布 1200x675，使用清晰的无衬线字体，禁止文字重叠或超出边界；
+  2. 所有模块用 &lt;g id=&quot;...&quot;&gt; 语义分组并附简短注释，配色克制（深灰底/浅灰卡片/单一强调色）；
+  3. 输出后用无头浏览器或预览打开检查排版，只针对错位节点做局部 diff 修改。</code></pre></div>
+<ul><li><strong>避坑提醒</strong>：此法适合结构图、海报、数据看板与矢量图标，不适合写实摄影或复杂光影插画；模型生成 SVG 后最好渲染成图看一眼实际边界。</li></ul>
+<h2>🔬 LLM / Agent 前沿研究与工程洞察</h2>
+<h3>1. Freehand: The Bitter Lesson Comes to Agent Harnesses（<a href="https://arxiv.org/abs/2612.02442v1" target="_blank" rel="noopener noreferrer">论文</a> / <a href="https://github.com/microsoft/FreeHand" target="_blank" rel="noopener noreferrer">代码</a>）</h3>
+<ul><li><strong>解决什么痛点</strong>：主流 Agent Harness（如 Codex、Claude Code、Gemini CLI 等官方脚手架）在模型看到任务之前就替它做好了大量硬编码决定——超长系统提示词规定套路、固定工具集与死板超时、固定阈值触发上下文压缩。作者指出，这套重脚手架在弱模型上是「拐杖」，到了前沿模型身上却成了「牢笼」。</li><li><strong>核心思路直觉</strong>：把 Rich Sutton 的「苦涩的教训」搬进 Agent Harness 设计，微软研究院联合西安交大、浙大、复旦团队提出极简脚手架 <strong>Freehand</strong>，只保留 4 个裸原语：① ~200 词极简系统说明；② 单个原始 Bash 工具（由模型自行决定执行流与命令超时）；③ 模型可主动编辑、裁剪的自管理记忆历史；④ 每轮展示上下文体积、Token 消耗、耗时与成本的运行仪表盘。在 5 大基准（Terminal-Bench 4、OSWorld 2.1 等）和 3 个前沿模型家族上的 11 组评测中，Freehand 全部反超模型各自的第一方 Harness，均分高出 <strong>5.1 分</strong>、平均成本降低 <strong>49%</strong>、执行速度快 <strong>17%～62%</strong>；但换到较弱模型时，预设重脚手架依然占优。</li><li><strong>工程启发</strong>：如果你正在给前沿大模型自研 Agent Runtime，先做「减法实验」——把硬编码的多步工作流、强制摘要阈值和繁琐工具拆装先删掉一半，只给模型原始执行环境 + 成本/上下文自观测面板，往往比继续堆规则提效更明显；仅在对弱模型兜底时保留强约束脚手架。</li><li><strong>阅读评级</strong>：<code>建议精读</code> ｜ <strong>长期价值</strong>：极高——随着底层模型规划与上下文管理能力继续翻倍，这篇揭示「重脚手架负收益」的实证结论不仅依然成立，甚至会成为未来 Agent 架构简化的基准坐标。</li></ul>
+<h3>2. When Does Feedback Help? Evaluating Feedback for Iterative Refinement in Coding Agents（<a href="https://arxiv.org/abs/2612.02313v1" target="_blank" rel="noopener noreferrer">论文</a>）</h3>
+<ul><li><strong>解决什么痛点</strong>：大家普遍默认「让 Coding Agent 多轮看报错、自我反思并迭代修改」就能不断突破能力上限，但工程里经常遇到越改越乱、Token 烧光却解不出难题的情况，却没人系统对比过到底哪种反馈才真正有效。</li><li><strong>核心思路直觉</strong>：Capital One 与 USC 团队在跨难度编程测试床上对比了 6 种常见测试时反馈（详细执行日志、总分、自我反思、外部 LLM Code Review、LLM 生成测试用例失败反馈、人类专家真值提示）。结果很反直觉：简单题几乎啥反馈都能修对；中等题上人类提示提分最多（<strong>+40.4%</strong>），自动化方案里 <strong>LLM 自建测试用例的失败反馈（+24.1%）</strong> 最有效；但到了<strong>难题</strong>上，连人类专家写的真值提示也只带来 <strong>+5.3%</strong> 的微弱提升（LLM 自建测试为 <strong>+20.4%</strong>），且在<strong>同等算力预算下，Best-of-N 并行采样全面击败所有串行迭代反馈方法</strong>。作者称这为「串行精炼的幻觉」——迭代修正本质上只是条件重采样（纠正粗心或格式失误），很难凭环境反馈跨越模型自身的能力天花板。</li><li><strong>工程启发</strong>：不要对高难度编码任务无脑拉长单线程「反思—修改—重跑」循环（超过 2~3 轮往往只剩边际噪音）；在预算允许时，优先把算力切分成多个独立初始路径做 <strong>Best-of-N 并行探索</strong>，再配合自动化生成的边界测试用例筛选结果。</li><li><strong>阅读评级</strong>：<code>建议精读</code> ｜ <strong>长期价值</strong>：高——揭示了测试时计算在「串行反馈」与「并行采样」之间的本质差异，只要采样多样性仍有价值，这套预算分配原则就不会过时。</li></ul>
+<h2>🧪 今日 15 分钟小实验</h2>
+<p>用 <code>safe-anything</code> 给你的本地项目和 Agent 配置文件做一次「无痛安全快检」：</p>
+<ol><li>在你正在开发的一个仓库根目录运行 <code>npx safe-anything . --offline</code>，重点看它报出的两类问题：源码/lockfile 漏洞 vs <code>.mcp.json</code> / Agent 权限配置风险（例如未锁版本的 <code>npx</code> 启动命令或明文密钥）。</li><li>如果你用 Claude Code 或 Codex，尝试执行 <code>claude mcp add safe-anything -- safe-anything mcp</code>（需先 <code>cargo install safe-anything</code>），然后直接让 Agent 在提交代码前自己调用一次 <code>scan</code> 工具。15 分钟内你就能摸清当前工作区有哪些「Agent 侧隐蔽配置债」。</li></ol>
+        </article>
+        <div class="pager"><a class="btn" href="2026-12-02.html">← 上一期（2026-12-02）</a><span></span></div>
+        
+    <footer class="footer">
+      AI &amp; Agent Daily · 100% 公开外网信源 · 工作日日报 + 周日 Top 5 周报
+    </footer>
+  </main>
+  <script>
+(function() {
+  const saved = localStorage.getItem('theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', cur);
+  localStorage.setItem('theme', cur);
+}
+function copyCode(btn) {
+  const code = btn.parentElement.querySelector('pre code').innerText;
+  navigator.clipboard.writeText(code).then(() => {
+    const old = btn.innerText;
+    btn.innerText = '已复制';
+    setTimeout(() => btn.innerText = old, 1400);
+  });
+}
+function copyDigestSummary(btn) {
+  const raw = document.getElementById('share-summary-data');
+  if (!raw) return;
+  const payload = JSON.parse(raw.textContent);
+  const lines = [payload.header, ''];
+  if (payload.bullets && payload.bullets.length) {
+    payload.bullets.forEach((b, idx) => lines.push((idx + 1) + '. ' + b));
+  } else if (payload.summary) {
+    lines.push(payload.summary);
+  }
+  lines.push('', '完整阅读：' + window.location.href);
+  navigator.clipboard.writeText(lines.join('\n')).then(() => {
+    const old = btn.innerText;
+    btn.innerText = '已复制摘要';
+    setTimeout(() => btn.innerText = old, 1600);
+  });
+}
+
+</script>
+</body>
+</html>

@@ -8,103 +8,121 @@
 
 - **[AI 与 Agent 实战进阶指南：从“陪聊工具”到“本地工程搭档”](guides/ai-agent-practical-guide.md)** — 系统拆解底层模型、云端对话窗与本地智能体三层架构，讲透斜杠命令（/grill-me、/plan、/compact、/review）、上下文工程、验证闭环、Rules/Skills/MCP 与高质量 X 信息源。
 
-## 🔥 最新一期日报（2026-12-03）
+## 🔥 最新一期日报（2026-12-04）
 
-> 完整归档文件：[daily/2026-12/2026-12-03.md](daily/2026-12/2026-12-03.md)
+> 完整归档文件：[daily/2026-12/2026-12-04.md](daily/2026-12/2026-12-04.md)
 
-## 2026-12-03｜Agent 配置安全审计、AREC 录屏上下文与极简 Harness 反思
+## 2026-12-04｜eBPF 约束 Agent 沙盒、Rust 3D 引擎与「局部正确、全局出错」陷阱
 
 ### ⚡ 今日速览（1 分钟抓重点）
-- **看点 1**：`safe-anything` 用纯 Rust 把 SAST、密钥/依赖扫描和「AI Agent 危险配置审计」（如未锁版本 MCP、`bypassPermissions`）打包进同一个 CLI 与 MCP Server。
-- **看点 2**：`clipy` 把屏幕录制和 Playwright 测试直接转成带时间戳 Markdown 与关键帧的 `.arec` 包，让本地 Coding Agent 不用硬啃原始视频也能看懂 UI Bug。
-- **看点 3**：今日两篇 Agent 研究同时给「过度脚手架」泼了冷水——微软等提出 `Freehand` 证明前沿模型配极简 4 原语 Harness 反而更快更省钱，另一篇实证指出难题上 Best-of-N 并行采样普遍强于串行多轮自我反思。
+- **看点 1**：`ActPlane` / `AgentSight` 把 eBPF + BPF LSM 下沉到 Linux 内核，拦截 Agent 绕过工具层用 Bash/Python 偷跑的越权行为，并把可读语义反馈喂回上下文循环。
+- **看点 2**：纯 Rust 3D B-rep 引擎 `forma`（5195★）把无头 Blender 从 ~953 MB 压到 ~1.7 MB，用声明式管道语法和 MCP Server 让 Agent 直接输出可打印实体模型。
+- **看点 3**：今日两篇研究共同戳破「拆碎就能变强」的幻想——8,000+ 预注册工作流证明多 Agent 交接极易打破全局约束、成本反超单 Agent 5 倍以上；真实部署项目中 57 次 Agent 提交竟藏着 95 个过测却全局出错的缺陷。
 
 ### 🛠️ Agent 实用技巧与热门开源工具
 
-#### 1. safe-anything：给代码和 AI Agent 配置一起做安全体检（[仓库](https://github.com/erkamyaman/safe-anything)）
-- **解决痛点**：传统安全扫描只管业务代码和依赖，却管不到项目里越权放行的 `.mcp.json`、明文 Bearer Token，或是带 `--dangerously-skip-permissions` 的 Agent 配置，很容易在本地调试或自动化流程中埋雷。
-- **核心原理**：基于 Rust 实现的单二进制审计器，内置 110 条规则、支持 9 种编程语言与 15 种 lockfile 格式（可联网查 OSV.dev，也可离线跑）。除了常规注入、SSRF、硬编码密钥与 `.env` 泄漏检测外，专门针对 Agent 生态检查未锁定版本的 `npx`/`uvx`/`docker` MCP 启动命令、远程 HTTP MCP 端点及权限绕过配置，并提供 CLI、MCP Server、Claude Code 插件和 GitHub Action 四种接法。
+#### 1. Agent harnesses need their eBPF：用内核级信息流控管住 Agent 执行边界（[文章](https://ut-infraai.github.io/2026/12/01/agent-harnesses-need-their-ebpf/) / [HN 讨论](https://news.ycombinator.com/item?id=50740535)）
+- **解决痛点**：传统 Agent 安全护栏只拦 JSON Tool Call——只要模型手写一段 `python -c` 或拉起子进程就能轻松绕过；而常规 OS 沙盒只认粗粒度目录权限，报错也是冷冰冰的 `EPERM`，既管不住「先改代码必须跑完测试才能 commit」这类因果约束，还容易把 Agent 卡死在盲目重试里。
+- **核心原理**：文章结合 eunomia-bpf 生态的开源项目 [ActPlane](https://github.com/eunomia-bpf/ActPlane) 与 [AgentSight](https://github.com/eunomia-bpf/agentsight) 指出，策略上下文应留在 Harness 层，但强制执行必须下沉到 **Linux 内核 eBPF / BPF LSM**。`ActPlane` 通过 `actplane.yaml` 声明信息流控制（IFC）规则并编译为预构建 CO-RE eBPF 字节码，透明追踪整棵进程树与文件/网络系统调用；违规时不仅拦截，还能把「为什么被拦、缺哪步前置动作」转成语义提示喂回 Agent。配套的 `AgentSight` 则像 Agent 世界的 `top`/`strace`，可关联 TLS 加密模型请求与底层系统调用。
 - **立刻上手**：
   ```bash
-  # 1. 免安装直接在当前项目跑一遍安全体检（离线模式跳过 OSV 查询）
-  npx safe-anything . --offline --severity medium
+  # 1. 安装 ActPlane（预构建 CO-RE eBPF，仅需 Rust 工具链，无需重装 clang/llvm）
+  cargo install actplane
 
-  # 2. 注册为 Claude Code / Codex 的本地 MCP Server（提供 scan / list_rules 工具）
-  cargo install safe-anything
-  claude mcp add safe-anything -- safe-anything mcp
+  # 2. 初始化规则模板、校验并检查宿主机内核 Hook 支持情况
+  actplane init
+  actplane compile
+  actplane doctor
 
-  # 3. 或者在 Claude Code 内作为插件安装
-  # /plugin marketplace add erkamyaman/safe-anything
-  # /plugin install safe-anything@safe-anything
+  # 3. 用 eBPF 策略沙盒托管 Claude Code 执行任务
+  sudo -E actplane run claude -p "review this repo"
+
+  # 4. 配套观测：使用 AgentSight 实时查看 Agent 会话与系统动作
+  cargo install agentsight
+  agentsight top
   ```
-- **避坑提醒**：静态规则对复杂跨文件数据流仍可能有误报或漏报，建议在 CI 中配合 `--sarif` 输出或 `--fail-on` 控制阻断阈值，别把规则告警当成唯一防线。
+- **避坑提醒**：eBPF 与 BPF LSM 强依赖较新的 Linux 内核及特权加载权限（`sudo`）；macOS/Windows 本地开发需在 Linux 虚拟机或带内核支持的容器宿主机中使用，不能直接裸跑内核探针。
 
-#### 2. clipy：让 Coding Agent 原生「读懂」录屏与 UI 测试现场（[仓库](https://github.com/clipy-recorder/clipy)）
-- **解决痛点**：修前端或端到端 UI Bug 时，口头描述半天 Agent 还是猜不对，直接把几分钟的视频喂给模型又极其耗 Token 且容易漏掉关键点击瞬间。
-- **核心原理**：`clipy`（1880★，Rust）推出面向 Agent 的轻量格式 **AREC（`recording.arec`）**——把录屏转化为带时间戳的 Markdown 字幕转录、关键交互帧截图和诊断元数据，再通过 `@clipy/cli` 与本地 MCP Server 暴露给 Claude Code、Codex、Cursor 等工具，把「看视频」变成「读结构化现场记录」。
+#### 2. wrong-nebula/forma：1.7 MB 纯 Rust 替代无头 Blender 的 Agent 3D 引擎（[仓库](https://github.com/wrong-nebula/forma)）
+- **解决痛点**：让 Coding Agent 驱动无头 Blender 写 `bpy` 脚本做 3D 建模时，往往要拖着近 1 GB 的运行时（约 953 MB）、冷启动慢，而且模型极易把脆性的顶点/边数字索引写错，导致非流形破面。
+- **核心原理**：`forma`（5195★，Rust）专为 AI Agent 重写了双精度多面体 B-rep 建模内核、CLI 与 MCP Server，体积仅约 1.2～1.7 MB。它用声明式链式语法 `forma-pipe`（例如 `box(4, 2, 0.4) | cut(cyl(0.5, 1))`）和语义化拓扑选择器（`top`、`sides`、`top_rim`、`outer_rim`）取代数字 ID，配合 BVH 局部化的布尔运算保证几何体始终闭合（manifold），并内置零 GPU 渲染器直接吐出多视角 PNG/SVG 供视觉模型自检，支持导出 GLB、STL、3MF、OBJ、STEP。按仓库自测基准，冷启动导出比无头 Blender 快约 77～89 倍。
 - **立刻上手**：
   ```bash
-  # 安装 CLI 并一键接入当前使用的 Coding Agent（支持 claude / codex / cursor / windsurf）
-  npm install -g @clipy/cli@latest
-  clipy setup claude
+  # 方式 A：零安装直接用 npx (WASM) 求值并导出 GLB
+  npx -y forma-3d eval --strict --out part.glb script.forma
 
-  # 把本地录屏转成 Agent 可读的 recording.arec + 关键帧 bundle
-  clipy context import demo.mov --local
-
-  # 包裹端到端测试：跑通自动存证，失败则中止上传
-  clipy session run --url http://localhost:3000 -- npx playwright test
+  # 方式 B：编译原生 Rust 二进制并同时输出 3D 模型 + 预览图 + 矢量图
+  git clone https://github.com/wrong-nebula/forma.git && cd forma
+  cargo build --release
+  ./target/release/forma eval --strict --out flange.glb --render flange.png --draw flange.svg script.forma
   ```
-- **避坑提醒**：`--local` 本地转写依赖本机语音模型；若使用云端分享链接（在链接末尾拼 `.arec` 读取），注意录屏中不要暴露本地敏感环境变量或真实账号信息。
+  接入 Claude / Cursor 等客户端的 MCP 配置：
+  ```json
+  {
+    "mcpServers": {
+      "forma": {
+        "command": "npx",
+        "args": ["-y", "-p", "forma-3d", "forma-3d-mcp"]
+      }
+    }
+  }
+  ```
+- **避坑提醒**：`forma` 定位是参数化实体 / CAD 构件建模，不适合有机生物雕塑或复杂 PBR 光影渲染；复杂多步布尔链路后建议加 `--strict` 并查看渲染预览图确认结构意图。
 
-#### 3. Claude Code v2.1.333–v2.1.335：远程 MCP 直连与 `REVIEW.md` 本地化（[Release](https://github.com/anthropics/claude-code/releases/tag/v2.1.335)）
-- **解决痛点**：命令行和网页端之间同步远程 MCP 连接器繁琐，同时本地 `/code-review` 缺少与仓库强绑定的团队审查基线。
-- **核心原理**：`v2.1.335` 新增 `claude mcp add --web`，支持在终端直接把远程 MCP 服务登记为 claude.ai 连接器（付费计划可用），并为 `/model`、`/effort`、`/mcp`、`/advisor`、`/tui`、`/color` 加入 Tab 参数补全与全屏路径点击打开；结合 `v2.1.333`（[Release](https://github.com/anthropics/claude-code/releases/tag/v2.1.333)）落地的根目录 `REVIEW.md` 支持与「单停工作流中某个子 Agent 而不打断同行」，本地多 Agent 协作与审查可控性明显增强。
+#### 3. finiteloop/truss：专为「Agent 写代码」设计的契约与证明编程语言（[仓库](https://github.com/finiteloop/truss) / [HN 讨论](https://news.ycombinator.com/item?id=50733838)）
+- **解决痛点**：传统编程语言优先考虑人类手写和阅读的简洁度，但当代码主力变成 AI Agent 后，真正的瓶颈变成「如何低成本验证 Agent 没写错边界条件和副作用」，而不是省几行键盘敲击。
+- **核心原理**：Bret Taylor 发起的实验性语言 `Truss` 反其道而行之——用 Rust 实现自举编译器与工具链，把负担从人类编写便利性转移到编译期形式化验证。每个函数和包都围绕 `requires`（前置条件）、`ensures`（后置保证）、`terminates`（终止性证明）与 `effects`（状态/内存副作用边界）构建契约；实现方发布包时必须附带预生成的 `package.proof` 证明文件。虽然让 Agent 搜索并生成证明需要消耗更多前置 Token，但下游依赖方只需用 `truss proof check` 快速重放校验即可确认行为严格满足契约，校验速度远高于从头推导。
 - **立刻上手**：
   ```bash
-  # 在仓库根目录放一份 REVIEW.md（定义项目代码审查规范），本地直接触发
-  # /code-review
+  # 克隆仓库并使用 Cargo 与宿主 C 链接器构建引导编译器（详见仓库 README）
+  git clone https://github.com/finiteloop/truss.git && cd truss
+  cargo build --release
 
-  # 把远程 MCP 添加为网页端连接器，或添加本地 stdio MCP
-  claude mcp add --web <server-name> <url>
-  claude mcp add --transport http <server-name> <url>
+  # 典型日常工作流：检查包契约、更新实现证明、独立重放校验
+  truss check <package>
+  truss proof update
+  truss proof check
   ```
-- **避坑提醒**：`--web` 仅适用于付费计划下的远程连接器；`REVIEW.md` 目前读取默认分支根目录规则，多团队子目录差异规范需留意版本覆盖范围。
+- **避坑提醒**：目前仍是早期实验性语言原型，标准库（排序、哈希、编码等）仍在演进中，且让 Agent 构造复杂循环不变量与证明的 Token 开销显著高于普通语言，适合关注下一代 AI-Native 语言范式的团队跟进参考。
 
-#### 4. 代码驱动绘图：用文本 LLM 写 SVG/HTML 比生图模型更实用（[原文](https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/)）
-- **解决痛点**：用像素生图模型做技术架构图、海报或 UI 配图时，文字经常糊成乱码，想改某个标签或对齐像素还得整张重抽或折腾局部重绘。
-- **核心原理**：Simon Willison 实测指出，新一代文本推理模型已经具备足够强的空间布局与视觉代码生成能力——让它输出 **SVG 或 HTML/CSS** 而非位图，所有字体、路径、色块和图层都天然可版本控制、可精确微调，改一个词只需改一行代码，彻底绕开位图模型的不可控随机性。
-- **立刻上手**：在你的 Coding Agent 里直接用这段提示词生成可编辑配图：
-  ```text
-  请用单个自包含的 SVG 文件绘制一张【主题：Agent 主循环与工具沙盒架构图】：
-  1. 画布 1200x675，使用清晰的无衬线字体，禁止文字重叠或超出边界；
-  2. 所有模块用 <g id="..."> 语义分组并附简短注释，配色克制（深灰底/浅灰卡片/单一强调色）；
-  3. 输出后用无头浏览器或预览打开检查排版，只针对错位节点做局部 diff 修改。
+#### 4. w01fb0ss/PiBot：本地优先的多 Agent 桌面工作台，支持 ACP 编排 Claude Code 与 Codex（[仓库](https://github.com/w01fb0ss/PiBot)）
+- **解决痛点**：很多人同时开着 Claude Code、Codex、浏览器和 MCP 工具，切换终端与审批窗口很割裂，远程离开电脑时也无法安全确认高危操作。
+- **核心原理**：`PiBot`（829★，TypeScript，支持 macOS / Windows / Linux）是一款零遥测的本地优先桌面应用。它通过 **ACP（Agent Client Protocol）** 把 Claude Code、Codex 等外部 Agent 作为团队 Bot 拉进同一个群聊式工作台协同分工，同时内置浏览器、Computer Use 与自定义 **MCP Connections** 管理；所有涉及高风险的系统动作都会触发人类在环（Human-in-the-loop）确认，并支持从手机端远程审批。
+- **立刻上手**：
+  ```bash
+  # 可直接下载 pibot.space / GitHub Releases 桌面安装包，或从源码启动开发版：
+  git clone https://github.com/w01fb0ss/PiBot.git && cd PiBot
+  nvm use       # 切换至 .nvmrc 指定 Node 版本
+  pnpm install
+  pnpm dev
   ```
-- **避坑提醒**：此法适合结构图、海报、数据看板与矢量图标，不适合写实摄影或复杂光影插画；模型生成 SVG 后最好渲染成图看一眼实际边界。
+  启动后在 **Connections** 面板添加本地或远程 MCP Server，即可在工作台按 ACP 协议接入现有 Coding Agent。
+- **避坑提醒**：把多个拥有 shell 与 Computer Use 权限的 Agent 串进同一工作台会放大误操作半径，务必保留高危命令人工审批开关，并对接入的第三方 MCP 工具参数 schema 做白名单审计。
 
 ### 🔬 LLM / Agent 前沿研究与工程洞察
 
-#### 1. Freehand: The Bitter Lesson Comes to Agent Harnesses（[论文](https://arxiv.org/abs/2612.02442v1) / [代码](https://github.com/microsoft/FreeHand)）
-- **解决什么痛点**：主流 Agent Harness（如 Codex、Claude Code、Gemini CLI 等官方脚手架）在模型看到任务之前就替它做好了大量硬编码决定——超长系统提示词规定套路、固定工具集与死板超时、固定阈值触发上下文压缩。作者指出，这套重脚手架在弱模型上是「拐杖」，到了前沿模型身上却成了「牢笼」。
-- **核心思路直觉**：把 Rich Sutton 的「苦涩的教训」搬进 Agent Harness 设计，微软研究院联合西安交大、浙大、复旦团队提出极简脚手架 **Freehand**，只保留 4 个裸原语：① ~200 词极简系统说明；② 单个原始 Bash 工具（由模型自行决定执行流与命令超时）；③ 模型可主动编辑、裁剪的自管理记忆历史；④ 每轮展示上下文体积、Token 消耗、耗时与成本的运行仪表盘。在 5 大基准（Terminal-Bench 4、OSWorld 2.1 等）和 3 个前沿模型家族上的 11 组评测中，Freehand 全部反超模型各自的第一方 Harness，均分高出 **5.1 分**、平均成本降低 **49%**、执行速度快 **17%～62%**；但换到较弱模型时，预设重脚手架依然占优。
-- **工程启发**：如果你正在给前沿大模型自研 Agent Runtime，先做「减法实验」——把硬编码的多步工作流、强制摘要阈值和繁琐工具拆装先删掉一半，只给模型原始执行环境 + 成本/上下文自观测面板，往往比继续堆规则提效更明显；仅在对弱模型兜底时保留强约束脚手架。
-- **阅读评级**：`建议精读` ｜ **长期价值**：极高——随着底层模型规划与上下文管理能力继续翻倍，这篇揭示「重脚手架负收益」的实证结论不仅依然成立，甚至会成为未来 Agent 架构简化的基准坐标。
+#### 1. What Survives Preregistered Testing in Multi-Agent Handoffs?（[论文](https://arxiv.org/abs/2612.04274) / [HF Papers](https://huggingface.co/papers/2612.04274)）
+- **解决什么痛点**：当用户提出带联合互斥约束的需求（例如「发货晚一周可以，或者改包装可以，但**两者不能同时发生**」），编排器拆给两个并行子 Agent 各自检查都通过，合并后却违背全局规则——也就是「部分全对、合起来错了」。工程上大家爱加各种交接技巧（给子 Agent 传完整上下文、强制结构化摘要、让合并者重读原题），但到底哪些技巧真能跨任务泛化，一直缺乏无偏检验。
+- **核心思路直觉**：UMass Amherst、Georgia Tech、Duke 与 UIUC 研究团队设计了**完全不用 LLM 当裁判、纯精确评分**的 7 层预注册（hash-frozen）评测基准，横跨 **8,000+ 条工作流与 9 个模型家族**（含 `GPT-6.1` 两档、`gpt-oss-20b`、`Gemma-4-12B`、`GLM-4.7-Flash` 等）。结果非常清醒：绝大多数「看上去很美」的交接改造在换到新任务分布或跑等价性检验后都不成立（比如在 `Qwen3-8B` 原集有效的「合并时重读原请求」，换到新任务就失效）；而在前沿模型上，改可见性或交接格式带来的差异大多落在一个狭窄的 ±10 分等价区间内。反而是**由单个 Agent 直接读取完整请求的基线架构在质量—成本比上从未被击败，在 GPT-6.1 上的开销不到并行多 Agent 方案的五分之一（<20%）**。
+- **工程启发**：新需求别一上来就画 Orchestrator + N 个 Subagent 的架构图。先把「单上下文 + 完整约束」当默认基线跑通；只有当单上下文确实装不下或必须并发隔离时，才拆多 Agent，并把「全局跨子任务约束断言」写进确定性合并校验器，而不是靠提示词祈祷子 Agent 自觉对齐。
+- **阅读评级**：`建议精读` ｜ **长期价值**：极高——用严格的预注册统计学方法拆穿了大量「多 Agent 伪优化」，单上下文优先与确定性全局校验原则长期有效。
 
-#### 2. When Does Feedback Help? Evaluating Feedback for Iterative Refinement in Coding Agents（[论文](https://arxiv.org/abs/2612.02313v1)）
-- **解决什么痛点**：大家普遍默认「让 Coding Agent 多轮看报错、自我反思并迭代修改」就能不断突破能力上限，但工程里经常遇到越改越乱、Token 烧光却解不出难题的情况，却没人系统对比过到底哪种反馈才真正有效。
-- **核心思路直觉**：Capital One 与 USC 团队在跨难度编程测试床上对比了 6 种常见测试时反馈（详细执行日志、总分、自我反思、外部 LLM Code Review、LLM 生成测试用例失败反馈、人类专家真值提示）。结果很反直觉：简单题几乎啥反馈都能修对；中等题上人类提示提分最多（**+40.4%**），自动化方案里 **LLM 自建测试用例的失败反馈（+24.1%）** 最有效；但到了**难题**上，连人类专家写的真值提示也只带来 **+5.3%** 的微弱提升（LLM 自建测试为 **+20.4%**），且在**同等算力预算下，Best-of-N 并行采样全面击败所有串行迭代反馈方法**。作者称这为「串行精炼的幻觉」——迭代修正本质上只是条件重采样（纠正粗心或格式失误），很难凭环境反馈跨越模型自身的能力天花板。
-- **工程启发**：不要对高难度编码任务无脑拉长单线程「反思—修改—重跑」循环（超过 2~3 轮往往只剩边际噪音）；在预算允许时，优先把算力切分成多个独立初始路径做 **Best-of-N 并行探索**，再配合自动化生成的边界测试用例筛选结果。
-- **阅读评级**：`建议精读` ｜ **长期价值**：高——揭示了测试时计算在「串行反馈」与「并行采样」之间的本质差异，只要采样多样性仍有价值，这套预算分配原则就不会过时。
+#### 2. Locally Correct, Globally Wrong: The Defects Humans Had to Catch in an Agent-Built System（[论文](https://arxiv.org/abs/2612.04234v1)）
+- **解决什么痛点**：Coding Agent 跑通了单测、CI 全绿，合进仓库后一到真实集成或人类试用却频频翻车。这类「过了测试依然要人类返工」的隐性缺陷到底长什么样？
+- **核心思路直觉**：作者团队对一个由 AI Coding Agent 参与构建的真实已部署软件系统做了「归因追踪（blame linkage）」，顺藤摸瓜把 Agent 提交的代码与后续人类修复提交一一对应，在 **57 个 Agent Commit 中定位出 95 个实际缺陷**。对照传统的函数级错误分类法，作者发现大量真实缺陷根本不在函数内部语法或逻辑里，而是集中暴雷在两类**系统级全局问题**：**不一致的单一事实来源（inconsistent sources of truth）** 与 **不完整的变更传播（incomplete change propagation）**——而且**只有少数**这类结构性缺陷被自动化测试拦截下来。
+- **工程启发**：给 Coding Agent 配 CI 不能只盯着覆盖率和局部单元测试；PR 审查清单与自动化检查必须显式覆盖「跨模块状态唯一性（配置/Schema/常量是否出现多份拷贝）」和「关联调用方、文档、迁移脚本是否同步修改」，必要时在 `REVIEW.md` 里强制列出高耦合文件的联动核对表。
+- **阅读评级**：`建议精读` ｜ **长期价值**：高——精准命名了当前 Coding Agent 最核心的能力盲区（局部对、全局错），对设计仓库级护栏与人工 Review 焦点极具指导意义。
 
 ### 🧪 今日 15 分钟小实验
-用 `safe-anything` 给你的本地项目和 Agent 配置文件做一次「无痛安全快检」：
-1. 在你正在开发的一个仓库根目录运行 `npx safe-anything . --offline`，重点看它报出的两类问题：源码/lockfile 漏洞 vs `.mcp.json` / Agent 权限配置风险（例如未锁版本的 `npx` 启动命令或明文密钥）。
-2. 如果你用 Claude Code 或 Codex，尝试执行 `claude mcp add safe-anything -- safe-anything mcp`（需先 `cargo install safe-anything`），然后直接让 Agent 在提交代码前自己调用一次 `scan` 工具。15 分钟内你就能摸清当前工作区有哪些「Agent 侧隐蔽配置债」。
+围绕今天两篇论文共同指出的「全局约束与变更传播盲区」，花 15 分钟给你当前主力仓库加一道防线：
+1. 在仓库里找一个最容易被 Coding Agent「改了一处忘改另一处」的耦合点（例如 API Schema 与前端类型、环境变量定义与部署模板、或互斥业务规则）。
+2. 把这条跨文件不变量写成一条确定性检查脚本或 `REVIEW.md` 强制核对项（例如用 `rg`/AST 检查两处枚举或字段名是否严格一致），再刻意让你的 Coding Agent 只改其中一侧并跑一遍检查——亲手验证「局部单测全绿时，全局守卫能不能把漏改拦下来」。
 
 ## 📅 工作日日报归档（周一至周五 08:00）
 
 | 日期 | 本期主题 | 核心看点 | 阅读 |
 | :--- | :--- | :--- | :--- |
+| `2026-12-04` | eBPF 约束 Agent 沙盒、Rust 3D 引擎与「局部正确、全局出错」陷阱 | 今日精选 Agent Harness 内核级 eBPF 策略引擎 ActPlane/AgentSight、面向 Agent 的纯 Rust 3D 引擎 forma、契约证明语言 Truss、本地多 Agent 工作台 PiBot，以及多 Agent 交接预注册评测与编码 Agent 全局缺陷两篇实证研究。 | [Markdown](daily/2026-12/2026-12-04.md) / [网页版](https://Osovey.github.io/ai-agent-daily/daily/2026-12-04.html) |
 | `2026-12-03` | Agent 配置安全审计、AREC 录屏上下文与极简 Harness 反思 | 今日精选 Rust 安全审计器 safe-anything、Agent 可读录屏 clipy、Claude Code 远程 MCP 与 REVIEW.md 更新、代码驱动 SVG 绘图技巧，以及 Freehand 极简 Harness 与编码 Agent 反馈上限两篇研究。 | [Markdown](daily/2026-12/2026-12-03.md) / [网页版](https://Osovey.github.io/ai-agent-daily/daily/2026-12-03.html) |
 | `2026-12-02` | Agent Harness 图解、热函数 Rust 化与零数据自进化 | 今日精选 Agent Harness 可视化拆解、fast-anything 热函数 Rust 化工作流、skill-distill 会话蒸馏技能，以及零数据 on-policy 自进化与长程 Agent 风险对齐两篇论文。 | [Markdown](daily/2026-12/2026-12-02.md) / [网页版](https://Osovey.github.io/ai-agent-daily/daily/2026-12-02.html) |
 

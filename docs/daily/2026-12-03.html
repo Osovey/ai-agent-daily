@@ -229,7 +229,7 @@ th { background: var(--surface-2); font-weight: 600; }
 <p>用 <code>safe-anything</code> 给你的本地项目和 Agent 配置文件做一次「无痛安全快检」：</p>
 <ol><li>在你正在开发的一个仓库根目录运行 <code>npx safe-anything . --offline</code>，重点看它报出的两类问题：源码/lockfile 漏洞 vs <code>.mcp.json</code> / Agent 权限配置风险（例如未锁版本的 <code>npx</code> 启动命令或明文密钥）。</li><li>如果你用 Claude Code 或 Codex，尝试执行 <code>claude mcp add safe-anything -- safe-anything mcp</code>（需先 <code>cargo install safe-anything</code>），然后直接让 Agent 在提交代码前自己调用一次 <code>scan</code> 工具。15 分钟内你就能摸清当前工作区有哪些「Agent 侧隐蔽配置债」。</li></ol>
         </article>
-        <div class="pager"><a class="btn" href="2026-12-02.html">← 上一期（2026-12-02）</a><span></span></div>
+        <div class="pager"><a class="btn" href="2026-12-02.html">← 上一期（2026-12-02）</a><a class="btn" href="2026-12-04.html">下一期（2026-12-04）→</a></div>
         
     <footer class="footer">
       AI &amp; Agent Daily · 100% 公开外网信源 · 工作日日报 + 周日 Top 5 周报

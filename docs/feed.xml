@@ -6,6 +6,13 @@
     <description>工作日 08:00 精选 60% Agent 实战技巧与开源工具 + 40% LLM/Agent 前沿研究，周日汇总本周 Top 5 周报</description>
     <language>zh-CN</language>
     <item>
+      <title>2026-12-04｜eBPF 约束 Agent 沙盒、Rust 3D 引擎与「局部正确、全局出错」陷阱</title>
+      <link>https://Osovey.github.io/ai-agent-daily/daily/2026-12-04.html</link>
+      <guid>https://Osovey.github.io/ai-agent-daily/daily/2026-12-04.html</guid>
+      <pubDate>Fri, 04 Dec 2026 08:00:00 +0800</pubDate>
+      <description>今日精选 Agent Harness 内核级 eBPF 策略引擎 ActPlane/AgentSight、面向 Agent 的纯 Rust 3D 引擎 forma、契约证明语言 Truss、本地多 Agent 工作台 PiBot，以及多 Agent 交接预注册评测与编码 Agent 全局缺陷两篇实证研究。</description>
+    </item>
+    <item>
       <title>2026-12-03｜Agent 配置安全审计、AREC 录屏上下文与极简 Harness 反思</title>
       <link>https://Osovey.github.io/ai-agent-daily/daily/2026-12-03.html</link>
       <guid>https://Osovey.github.io/ai-agent-daily/daily/2026-12-03.html</guid>
